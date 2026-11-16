@@ -95,6 +95,23 @@
     "cancelConfirmMessage": "This request will be cancelled and removed from your list.",
     "keepRequest": "Keep request",
     "actionFailed": "The request could not be processed. Refresh the page and try again.",
-    "notProcessed": "Not processed yet"
+    "notProcessed": "Not processed yet",
+    "evidenceColumn": "Evidence",
+    "rowActions": "Actions",
+    "processedByAt": "by {name}, {date}",
+    "previewEvidence": "Reimbursement evidence preview",
+    "downloadEvidence": "Download",
+    "closePreview": "Close preview",
+    "evidenceUpload": "Upload evidence (optional)",
+    "evidenceFileRules": "JPG, PNG, or PDF; maximum file size 2 MB.",
+    "fileTooLarge": "The maximum file size is 2 MB.",
+    "fileTypeInvalid": "The file must be JPG, PNG, or PDF with a matching file type and content.",
+    "removeSelectedFile": "Remove selection",
+    "currentEvidence": "Current evidence",
+    "removeEvidence": "Remove evidence",
+    "fileSizeKilobytes": "{size} KB",
+    "chooseEvidence": "Choose file",
+    "replaceEvidence": "Replace file",
+    "previewFailed": "Could not create an image preview."
   }
 }

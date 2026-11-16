@@ -78,6 +78,7 @@ export async function getReimburseSayaService(
 export async function buatReimburseService(
   idKaryawan: number,
   input: ReimbursePengajuanInput,
+  buktiPath: string | null,
 ): Promise<ActionResponse<{ idReimburse: string }>> {
   try {
     const [result] = await getMySQLPool().execute<ResultSetHeader>(
@@ -91,7 +92,7 @@ export async function buatReimburseService(
         input.kategori,
         input.nominal,
         input.keterangan,
-        input.buktiPath || null,
+        buktiPath,
       ],
     );
     return {
@@ -107,7 +108,8 @@ export async function buatReimburseService(
 export async function ubahReimburseService(
   idKaryawan: number,
   input: UpdateReimbursePengajuanInput,
-): Promise<ActionResponse> {
+  buktiPath?: string | null,
+): Promise<ActionResponse<{ buktiPathLama: string | null }>> {
   try {
     return await mysqlTransaction(async (conn) => {
       const [rows] = await conn.execute<RowDataPacket[]>(
@@ -123,15 +125,20 @@ export async function ubahReimburseService(
         throw new ReimbursePengajuanError("Pengajuan yang sudah diproses tidak dapat diubah.");
       }
 
-      const buktiPath = input.buktiPath || null;
+      const buktiPathLama = current.buktiPath == null ? null : String(current.buktiPath);
+      const buktiPathBaru = buktiPath === undefined ? buktiPathLama : buktiPath;
       const unchanged =
         String(current.tglPengajuan).slice(0, 10) === input.tglPengajuan &&
         current.kategori === input.kategori &&
         Number(current.nominal) === input.nominal &&
         current.keterangan === input.keterangan &&
-        (current.buktiPath ?? null) === buktiPath;
+        buktiPathLama === buktiPathBaru;
       if (unchanged) {
-        return { success: true, message: "Tidak ada perubahan pada pengajuan reimburse." };
+        return {
+          success: true,
+          data: { buktiPathLama: null },
+          message: "Tidak ada perubahan pada pengajuan reimburse.",
+        };
       }
 
       const [result] = await conn.execute<ResultSetHeader>(
@@ -143,7 +150,7 @@ export async function ubahReimburseService(
           input.kategori,
           input.nominal,
           input.keterangan,
-          buktiPath,
+          buktiPathBaru,
           input.idReimburse,
           idKaryawan,
         ],
@@ -151,7 +158,13 @@ export async function ubahReimburseService(
       if (result.affectedRows !== 1) {
         throw new ReimbursePengajuanError("Pengajuan sudah diproses atau tidak ditemukan.");
       }
-      return { success: true, message: "Pengajuan reimburse berhasil diperbarui." };
+      return {
+        success: true,
+        data: {
+          buktiPathLama: buktiPathLama === buktiPathBaru ? null : buktiPathLama,
+        },
+        message: "Pengajuan reimburse berhasil diperbarui.",
+      };
     });
   } catch (error) {
     if (error instanceof ReimbursePengajuanError) {
@@ -164,21 +177,40 @@ export async function ubahReimburseService(
 export async function batalkanReimburseService(
   idKaryawan: number,
   idReimburse: string,
-): Promise<ActionResponse> {
+): Promise<ActionResponse<{ buktiPath: string | null }>> {
   try {
-    const [result] = await getMySQLPool().execute<ResultSetHeader>(
-      `DELETE FROM reimburse
-        WHERE idReimburse = ? AND idKaryawan = ? AND status = 'diajukan'`,
-      [idReimburse, idKaryawan],
-    );
-    if (result.affectedRows !== 1) {
-      return {
-        success: false,
-        error: "Pengajuan sudah diproses atau tidak ditemukan.",
-      };
-    }
-    return { success: true, message: "Pengajuan reimburse berhasil dibatalkan." };
+    const buktiPath = await mysqlTransaction(async (conn) => {
+      const [rows] = await conn.execute<RowDataPacket[]>(
+        `SELECT buktiPath
+           FROM reimburse
+          WHERE idReimburse = ? AND idKaryawan = ? AND status = 'diajukan'
+          FOR UPDATE`,
+        [idReimburse, idKaryawan],
+      );
+      const current = rows[0];
+      if (!current) {
+        throw new ReimbursePengajuanError("Pengajuan sudah diproses atau tidak ditemukan.");
+      }
+
+      const [result] = await conn.execute<ResultSetHeader>(
+        `DELETE FROM reimburse
+          WHERE idReimburse = ? AND idKaryawan = ? AND status = 'diajukan'`,
+        [idReimburse, idKaryawan],
+      );
+      if (result.affectedRows !== 1) {
+        throw new ReimbursePengajuanError("Pengajuan sudah diproses atau tidak ditemukan.");
+      }
+      return current.buktiPath == null ? null : String(current.buktiPath);
+    });
+    return {
+      success: true,
+      data: { buktiPath },
+      message: "Pengajuan reimburse berhasil dibatalkan.",
+    };
   } catch (error) {
+    if (error instanceof ReimbursePengajuanError) {
+      return { success: false, error: error.message };
+    }
     return handleServiceError(error, "Terjadi kesalahan saat membatalkan pengajuan reimburse.");
   }
 }

@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ExternalLink, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { konfirmasi } from "@/components/feedback/konfirmasi";
 import { toast } from "@/components/feedback/toast";
 import Breadcrumb from "@/components/ui/Breadcrumb";
+import ReimburseBuktiButton from "@/components/reimburse/ReimburseBukti";
 import {
   setujuiReimburseAction,
   tolakReimburseAction,
@@ -124,10 +125,6 @@ export default function ReimburseDetailView({
             : "rejected",
       )
     : "";
-  const evidenceHref = detail?.buktiPath
-    ? safeEvidenceHref(detail.buktiPath)
-    : null;
-
   return (
     <>
       <Breadcrumb
@@ -186,21 +183,12 @@ export default function ReimburseDetailView({
               {detail.buktiPath && (
                 <div className="sm:col-span-2 lg:col-span-3">
                   <dt className="text-xs text-ink-3">{t("evidence")}</dt>
-                  {evidenceHref ? (
-                    <dd className="mt-1">
-                      <a
-                        href={evidenceHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink hover:underline"
-                      >
-                        {t("viewEvidence")}
-                        <ExternalLink aria-hidden="true" size={14} />
-                      </a>
-                    </dd>
-                  ) : (
-                    <dd className="mt-1 break-all text-sm text-ink-2">{detail.buktiPath}</dd>
-                  )}
+                  <dd className="mt-1">
+                    <ReimburseBuktiButton
+                      idReimburse={detail.idReimburse}
+                      buktiPath={detail.buktiPath}
+                    />
+                  </dd>
                 </div>
               )}
             </dl>
@@ -387,14 +375,4 @@ function StatusPill({
       {label}
     </span>
   );
-}
-
-function safeEvidenceHref(path: string): string | null {
-  if (path.startsWith("/") && !path.startsWith("//")) return path;
-  try {
-    const url = new URL(path);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
-  } catch {
-    return null;
-  }
 }

@@ -36,10 +36,17 @@ export async function getReimburseListService(
     const [rows] = await getMySQLPool().execute<RowDataPacket[]>(
       `SELECT r.idReimburse, r.idKaryawan, k.namaLengkap AS namaPemohon,
               k.jenisKaryawan AS jabatan, p.namaPoli, r.tglPengajuan,
-              r.kategori, r.nominal, r.status
+              r.kategori, r.nominal, r.status, r.keterangan, r.buktiPath,
+              r.alasanTolak, r.tglVerifikasi,
+              CASE
+                WHEN r.diverifikasiOleh IS NULL THEN NULL
+                ELSE COALESCE(verifikator.namaLengkap, verifikatorUser.email)
+              END AS diverifikasiOleh
          FROM reimburse r
          JOIN karyawan k ON k.idKaryawan = r.idKaryawan
          JOIN poli p ON p.idPoli = k.idPoli
+         LEFT JOIN users verifikatorUser ON verifikatorUser.id_user = r.diverifikasiOleh
+         LEFT JOIN karyawan verifikator ON verifikator.id_user = r.diverifikasiOleh
          ${where}
         ORDER BY r.tglPengajuan DESC, r.created_at DESC, r.idReimburse DESC`,
       values,
@@ -60,6 +67,11 @@ export async function getReimburseListService(
         kategori: String(row.kategori),
         nominal: Number(row.nominal),
         status,
+        keterangan: row.keterangan ?? null,
+        buktiPath: row.buktiPath ?? null,
+        alasanTolak: row.alasanTolak ?? null,
+        diverifikasiOleh: row.diverifikasiOleh ?? null,
+        tglVerifikasi: row.tglVerifikasi ?? null,
       };
     });
 
