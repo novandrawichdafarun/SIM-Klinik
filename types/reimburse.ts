@@ -33,3 +33,19 @@ export interface ReimburseDetail extends ReimburseItem {
   idKeuangan: string | null;
   isPengajuanSendiri: boolean;
 }
+
+export interface ReimburseSayaItem {
+  idReimburse: string;
+  tglPengajuan: string;
+  kategori: string;
+  nominal: number;
+  status: StatusReimburse;
+  alasanTolak: string | null;
+  diverifikasiOleh: string | null;
+  tglVerifikasi: string | null;
+}
+
+export interface ReimburseSayaData {
+  items: ReimburseSayaItem[];
+  status: StatusReimburseFilter;
+}
