@@ -192,6 +192,29 @@ async function prosesReimburse(
       if (result.affectedRows === 0) {
         throw new ReimburseError("Pengajuan sudah diproses.");
       }
+
+      if (alasanTolak === null) {
+        const [expense] = await conn.execute<ResultSetHeader>(
+          `INSERT INTO keuangan (jenisTransaksi, kategori, nominal, tglTransaksi)
+           SELECT 'Pengeluaran reimburse', 'Reimburse', nominal, DATE(tglVerifikasi)
+             FROM reimburse
+            WHERE idReimburse = ? AND status = 'disetujui' AND idKeuangan IS NULL`,
+          [idReimburse],
+        );
+        if (expense.affectedRows !== 1 || expense.insertId === 0) {
+          throw new ReimburseError("Gagal mencatat pengeluaran reimburse.");
+        }
+
+        const [linked] = await conn.execute<ResultSetHeader>(
+          `UPDATE reimburse
+              SET idKeuangan = ?
+            WHERE idReimburse = ? AND status = 'disetujui' AND idKeuangan IS NULL`,
+          [expense.insertId, idReimburse],
+        );
+        if (linked.affectedRows !== 1) {
+          throw new ReimburseError("Gagal menghubungkan transaksi keuangan reimburse.");
+        }
+      }
     });
 
     return {
