@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { withAuth } from "next-auth/middleware";
 
 /** Route yang hanya boleh dibuka Pimpinan Klinik / Super Admin */
-const SUPER_ADMIN_PREFIXES = ["/karyawan", "/akun", "/hak-akses", "/tarif-jasa"];
+const SUPER_ADMIN_PREFIXES = [
+  "/karyawan",
+  "/akun",
+  "/hak-akses",
+  "/tarif-jasa",
+  "/verifikasi-reimburse",
+];
 
 export default withAuth(
   function proxy(req) {
@@ -33,6 +39,7 @@ export const config = {
     "/akun/:path*",
     "/hak-akses/:path*",
     "/tarif-jasa/:path*",
+    "/verifikasi-reimburse/:path*",
     "/jasa-pelayanan/:path*",
     "/kinerja-saya/:path*",
     "/invoice-digital/:path*",

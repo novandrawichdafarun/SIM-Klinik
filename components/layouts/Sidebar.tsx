@@ -93,7 +93,7 @@ const navGroups: NavGroup[] = [
         icon: ReceiptText,
         akses: ["invoice_digital"],
       },
-      { name: "Verifikasi Reimburse", href: "#", icon: Wallet, akses: ["reimburse"] },
+      { name: "Verifikasi Reimburse", href: "/verifikasi-reimburse", icon: Wallet, akses: "superAdmin" },
       { name: "Laporan Keuangan", href: "#", icon: FileText, akses: ["arus_kas"] },
     ],
   },
