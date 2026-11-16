@@ -39,6 +39,8 @@ export interface ReimburseSayaItem {
   tglPengajuan: string;
   kategori: string;
   nominal: number;
+  keterangan: string | null;
+  buktiPath: string | null;
   status: StatusReimburse;
   alasanTolak: string | null;
   diverifikasiOleh: string | null;

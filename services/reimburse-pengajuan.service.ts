@@ -29,7 +29,8 @@ export async function getReimburseSayaService(
     if (status !== "semua") values.push(status);
 
     const [rows] = await getMySQLPool().execute<RowDataPacket[]>(
-      `SELECT r.idReimburse, r.tglPengajuan, r.kategori, r.nominal, r.status,
+      `SELECT r.idReimburse, r.tglPengajuan, r.kategori, r.nominal, r.keterangan,
+              r.buktiPath, r.status,
               r.alasanTolak, r.tglVerifikasi,
               CASE
                 WHEN r.diverifikasiOleh IS NULL THEN NULL
@@ -53,6 +54,8 @@ export async function getReimburseSayaService(
         tglPengajuan: String(row.tglPengajuan).slice(0, 10),
         kategori: String(row.kategori),
         nominal: Number(row.nominal),
+        keterangan: row.keterangan ?? null,
+        buktiPath: row.buktiPath ?? null,
         status: state,
         alasanTolak: row.alasanTolak ?? null,
         diverifikasiOleh: row.diverifikasiOleh ?? null,
