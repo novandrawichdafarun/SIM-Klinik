@@ -13,13 +13,13 @@ INSERT INTO `poli` (`idPoli`, `namaPoli`) VALUES
 -- tetap dihubungkan lewat layanan.idKeuangan untuk kompatibilitas.
 -- Layanan 101-103 dipakai juga oleh Seed_jasa_pelayanan.sql (baris layanan
 -- di file itu akan otomatis dilewati karena id-nya sudah ada).
-INSERT IGNORE INTO `keuangan` (`idTransaksi`, `jenisTransaksi`, `kategori`, `nominal`, `tglTransaksi`) VALUES
-(900001, 'Pendapatan layanan', 'Pemeriksaan', 100000, '2026-11-01');
+INSERT IGNORE INTO `keuangan` (`idTransaksi`, `jenisTransaksi`, `kategori`, `nominal`, `asuransi`, `tglTransaksi`) VALUES
+(900001, 'Pendapatan', 'Pemeriksaan', 0, 'BPJS Kesehatan (JKN)', '2026-11-01');
 
-INSERT IGNORE INTO `keuangan` (`idTransaksi`, `jenisTransaksi`, `kategori`, `nominal`, `tglTransaksi`) VALUES
-(900002, 'Pendapatan layanan', 'Tindakan',    250000, '2026-10-01'),
-(900003, 'Pendapatan layanan', 'Tindakan',    300000, '2026-10-01'),
-(900004, 'Pendapatan layanan', 'Pemeriksaan',  75000, '2026-10-01');
+INSERT IGNORE INTO `keuangan` (`idTransaksi`, `jenisTransaksi`, `kategori`, `nominal`, `asuransi`, `tglTransaksi`) VALUES
+(900002, 'Pendapatan', 'Tindakan',    250000, 'Umum', '2026-10-01'),
+(900003, 'Pendapatan', 'Tindakan',    300000, 'Umum', '2026-10-01'),
+(900004, 'Pendapatan', 'Pemeriksaan',  0, 'BPJS Kesehatan (JKN)', '2026-10-01');
 
 -- kodeLayanan = LYN- + idLayanan (3 digit), sama dengan yang dibuat aplikasi.
 -- nilaiDiskon selalu dalam persen (0-100).

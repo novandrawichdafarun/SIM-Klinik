@@ -78,10 +78,11 @@ CREATE TABLE `poli` (
 
 CREATE TABLE `keuangan` (
   `idTransaksi` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `jenisTransaksi` VARCHAR(100) NOT NULL,
+  `jenisTransaksi` VARCHAR(100) NOT NULL COMMENT 'pemasukan / pengeluaran',
   `kategori` VARCHAR(50) NOT NULL,
   `nominal` DECIMAL(15,2) NOT NULL,
   `tglTransaksi` DATE NOT NULL,
+  `asuransi` VARCHAR(100) NOT NULL DEFAULT 'Umum' COMMENT 'Umum / BPJS Kesehatan (JKN)',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`idTransaksi`),
