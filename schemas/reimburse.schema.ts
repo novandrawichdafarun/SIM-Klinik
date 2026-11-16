@@ -68,21 +68,6 @@ const nominalPengajuan = z.preprocess(
     ),
 );
 
-const tautanBukti = z.preprocess(
-  (value) => (typeof value === "string" ? value.trim() : ""),
-  z.union([
-    z.literal(""),
-    z
-      .string()
-      .max(255, "Tautan bukti maksimal 255 karakter")
-      .url("Tautan bukti harus berupa URL yang valid")
-      .refine((value) => {
-        const protocol = new URL(value).protocol;
-        return protocol === "http:" || protocol === "https:";
-      }, "Tautan bukti harus menggunakan http atau https"),
-  ]),
-);
-
 export const reimbursePengajuanSchema = z.object({
   tglPengajuan: tanggalPengajuan,
   kategori: z.enum(KATEGORI_REIMBURSE, { error: "Pilih kategori reimburse yang valid" }),
@@ -92,12 +77,16 @@ export const reimbursePengajuanSchema = z.object({
     .trim()
     .min(1, "Keterangan wajib diisi")
     .max(500, "Keterangan maksimal 500 karakter"),
-  buktiPath: tautanBukti,
 });
 
-export const updateReimbursePengajuanSchema = reimburseIdSchema.extend(
-  reimbursePengajuanSchema.shape,
-);
+export const updateReimbursePengajuanSchema = reimburseIdSchema
+  .extend(reimbursePengajuanSchema.shape)
+  .extend({
+    hapusBukti: z.preprocess(
+      (value) => value === true || value === "true",
+      z.boolean(),
+    ).default(false),
+  });
 
 export type ReimburseListFilterInput = z.infer<typeof reimburseListFilterSchema>;
 export type ReimburseIdInput = z.infer<typeof reimburseIdSchema>;

@@ -17,6 +17,11 @@ export interface ReimburseItem {
   kategori: string;
   nominal: number;
   status: StatusReimburse;
+  keterangan: string | null;
+  buktiPath: string | null;
+  alasanTolak: string | null;
+  diverifikasiOleh: string | null;
+  tglVerifikasi: string | null;
 }
 
 export interface ReimburseListData {

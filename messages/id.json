@@ -95,6 +95,23 @@
     "cancelConfirmMessage": "Pengajuan ini akan dibatalkan dan dihapus dari daftar Anda.",
     "keepRequest": "Jangan Batalkan",
     "actionFailed": "Pengajuan tidak dapat diproses. Muat ulang halaman dan coba lagi.",
-    "notProcessed": "Belum diproses"
+    "notProcessed": "Belum diproses",
+    "evidenceColumn": "Bukti",
+    "rowActions": "Aksi",
+    "processedByAt": "oleh {name}, {date}",
+    "previewEvidence": "Pratinjau bukti reimburse",
+    "downloadEvidence": "Unduh",
+    "closePreview": "Tutup pratinjau",
+    "evidenceUpload": "Unggah bukti (opsional)",
+    "evidenceFileRules": "Format JPG, PNG, atau PDF; ukuran maksimal 2 MB.",
+    "fileTooLarge": "Ukuran file maksimal 2 MB.",
+    "fileTypeInvalid": "File harus JPG, PNG, atau PDF dengan tipe dan isi file yang sesuai.",
+    "removeSelectedFile": "Hapus pilihan",
+    "currentEvidence": "Bukti saat ini",
+    "removeEvidence": "Hapus bukti",
+    "fileSizeKilobytes": "{size} KB",
+    "chooseEvidence": "Pilih file",
+    "replaceEvidence": "Ganti file",
+    "previewFailed": "Pratinjau gambar tidak dapat dibuat."
   }
 }
