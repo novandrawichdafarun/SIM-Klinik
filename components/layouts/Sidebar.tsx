@@ -45,7 +45,14 @@ type NavGroup = { label: string; links: NavLink[] };
 const navGroups: NavGroup[] = [
   {
     label: "MENU",
-    links: [{ name: "Dashboard Utama", href: "/dashboard", icon: LayoutDashboard, akses: "semua" }],
+    links: [
+      {
+        name: "Dashboard Utama",
+        href: "/dashboard",
+        icon: LayoutDashboard,
+        akses: "semua",
+      },
+    ],
   },
   {
     label: "PASIEN",
@@ -62,22 +69,52 @@ const navGroups: NavGroup[] = [
     // Data pribadi karyawan (termasuk Pimpinan Klinik yang juga menangani pasien)
     label: "SAYA",
     links: [
-      { name: "Kinerja Saya", href: "/kinerja-saya", icon: Star, akses: "semua" },
-      { name: "Jasa Pelayanan Saya", href: "/jasa-pelayanan", icon: Wallet, akses: "semua" },
+      {
+        name: "Kinerja Saya",
+        href: "/kinerja-saya",
+        icon: Star,
+        akses: "semua",
+      },
+      {
+        name: "Jasa Pelayanan Saya",
+        href: "/jasa-pelayanan",
+        icon: Wallet,
+        akses: "semua",
+      },
     ],
   },
   {
     label: "SDM",
     links: [
-      { name: "Kelola Karyawan", href: "/karyawan", icon: UsersRound, akses: "superAdmin" },
-      { name: "Kelola Akun", href: "/akun", icon: KeyRound, akses: "superAdmin" },
-      { name: "Hak Akses", href: "/hak-akses", icon: Shield, akses: "superAdmin" },
+      {
+        name: "Kelola Karyawan",
+        href: "/karyawan",
+        icon: UsersRound,
+        akses: "superAdmin",
+      },
+      {
+        name: "Kelola Akun",
+        href: "/akun",
+        icon: KeyRound,
+        akses: "superAdmin",
+      },
+      {
+        name: "Hak Akses",
+        href: "/hak-akses",
+        icon: Shield,
+        akses: "superAdmin",
+      },
     ],
   },
   {
     label: "LAYANAN",
     links: [
-      { name: "Tarif Jasa Pelayanan", href: "/tarif-jasa", icon: HandCoins, akses: "superAdmin" },
+      {
+        name: "Tarif Jasa Pelayanan",
+        href: "/tarif-jasa",
+        icon: HandCoins,
+        akses: "superAdmin",
+      },
       {
         name: "Katalog Layanan",
         href: "/katalog-layanan",
@@ -95,6 +132,12 @@ const navGroups: NavGroup[] = [
   {
     label: "KEUANGAN",
     links: [
+      {
+        name: "Keuangan",
+        href: "/keuangan",
+        icon: FileText,
+        akses: ["arus_kas"],
+      },
       {
         name: "Invoice Digital",
         href: "/invoice-digital",
@@ -129,7 +172,10 @@ const cacheAkses = new Map<string, AksesMenu>();
 function useAksesMenu(): AksesMenu | null {
   const { data: session } = useSession();
   const userId = session?.user?.id;
-  const [state, setState] = useState<{ userId: string; akses: AksesMenu } | null>(null);
+  const [state, setState] = useState<{
+    userId: string;
+    akses: AksesMenu;
+  } | null>(null);
 
   useEffect(() => {
     if (!userId) return;
@@ -216,7 +262,13 @@ function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export default function Sidebar({ menuOpen, onClose }: { menuOpen: boolean; onClose: () => void }) {
+export default function Sidebar({
+  menuOpen,
+  onClose,
+}: {
+  menuOpen: boolean;
+  onClose: () => void;
+}) {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-55 border-r border-line bg-surface lg:block print:hidden">
