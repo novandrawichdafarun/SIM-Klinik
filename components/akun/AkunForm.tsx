@@ -13,6 +13,7 @@ import type { KaryawanOption } from "@/types/karyawan";
 import { defaultMatriksUntukRole } from "@/libs/hak-akses-default";
 import { isJabatanDokter, isJabatanPimpinan, ROLE_OPTIONS } from "@/utils/format";
 import HakAksesAwal from "./HakAksesAwal";
+import { useTranslations } from "next-intl";
 
 const inputClass =
   "h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-surface-muted disabled:text-ink-3";
@@ -59,6 +60,8 @@ type Props =
   | { mode: "edit"; akun: Akun; isSelf: boolean };
 
 export default function AkunForm(props: Props) {
+  const t = useTranslations("Account");
+  const roleT = useTranslations("Role");
   const isEdit = props.mode === "edit";
 
   const initialKaryawan =
@@ -122,9 +125,9 @@ export default function AkunForm(props: Props) {
       <section className="space-y-4 rounded-xl border border-line bg-surface p-5 shadow-sm">
         {props.mode === "create" ? (
           <Field
-            label="Karyawan"
+            label={t("employee")}
             htmlFor="idKaryawan"
-            hint="Hanya karyawan aktif yang belum memiliki akun."
+            hint={t("activeEmployeeHint")}
           >
             <select
               id="idKaryawan"
@@ -142,7 +145,7 @@ export default function AkunForm(props: Props) {
               }}
               className={inputClass}
             >
-              <option value="">— Pilih karyawan —</option>
+              <option value="">- {t("selectEmployee")} -</option>
               {props.karyawanOptions.map((k) => (
                 <option key={k.idKaryawan} value={k.idKaryawan}>
                   {k.namaLengkap} — {[k.jenisKaryawan, k.namaPoli].filter(Boolean).join(" · ")}
@@ -175,14 +178,14 @@ export default function AkunForm(props: Props) {
           </Field>
 
           <Field
-            label="Role"
+            label={t("role")}
             htmlFor="role"
             hint={
               isPimpinan
-                ? "Pimpinan Klinik selalu memakai role Super Admin."
+                ? t("leaderHint")
                 : lockSelf
-                  ? "Role akun Anda sendiri tidak dapat diubah."
-                  : "Super Admin dapat mengelola karyawan, akun, dan hak akses."
+                  ? t("selfRoleHint")
+                  : t("superAdminHint")
             }
           >
             <select
@@ -193,9 +196,9 @@ export default function AkunForm(props: Props) {
               onChange={(e) => gantiRole(e.target.value as UserRole)}
               className={inputClass}
             >
-              {ROLE_OPTIONS.map(([value, label]) => (
+              {ROLE_OPTIONS.map(([value]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {roleT(value === "super_admin" ? "superAdmin" : value === "dokter" ? "doctor" : "admin")}
                 </option>
               ))}
             </select>
@@ -204,12 +207,12 @@ export default function AkunForm(props: Props) {
 
           {isEdit && (
             <Field
-              label="Status akun"
+              label={t("accountStatus")}
               htmlFor="isActive"
               hint={
                 lockSelf
-                  ? "Akun Anda sendiri tidak dapat dinonaktifkan."
-                  : "Akun nonaktif tidak bisa login dan langsung dikeluarkan dari semua perangkat."
+                  ? t("selfInactiveHint")
+                  : t("inactiveHint")
               }
             >
               <select
@@ -220,8 +223,8 @@ export default function AkunForm(props: Props) {
                 onChange={(e) => setIsActive(e.target.value)}
                 className={inputClass}
               >
-                <option value="1">Aktif</option>
-                <option value="0">Nonaktif</option>
+                <option value="1">{t("active")}</option>
+                <option value="0">{t("inactive")}</option>
               </select>
               {lockSelf && <input type="hidden" name="isActive" value={isActive} />}
             </Field>
@@ -245,12 +248,12 @@ export default function AkunForm(props: Props) {
       )}
 
       <section className="rounded-xl border border-line bg-surface p-5 shadow-sm">
-        <h2 className="mb-1 text-[15px] font-bold">{isEdit ? "Ganti Kata Sandi" : "Kata Sandi"}</h2>
+        <h2 className="mb-1 text-[15px] font-bold">{isEdit ? t("changePassword") : t("password")}</h2>
         {isEdit && (
-          <p className="mb-4 text-xs text-ink-3">Kosongkan jika kata sandi tidak diubah.</p>
+          <p className="mb-4 text-xs text-ink-3">{t("leaveBlank")}</p>
         )}
         <div className={`grid gap-4 md:grid-cols-2 ${isEdit ? "" : "mt-4"}`}>
-          <Field label="Kata sandi" htmlFor="password" hint="Minimal 8 karakter">
+          <Field label={t("password")} htmlFor="password" hint={t("passwordHint")}>
             <input
               id="password"
               name="password"
@@ -264,7 +267,7 @@ export default function AkunForm(props: Props) {
               className={inputClass}
             />
           </Field>
-          <Field label="Konfirmasi kata sandi" htmlFor="confirmPassword">
+          <Field label={t("confirmPassword")} htmlFor="confirmPassword">
             <input
               id="confirmPassword"
               name="confirmPassword"
@@ -285,7 +288,7 @@ export default function AkunForm(props: Props) {
           href="/akun"
           className="flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-semibold hover:bg-surface-hover"
         >
-          Batal
+          {t("cancel")}
         </Link>
         <button
           type="submit"
@@ -293,7 +296,7 @@ export default function AkunForm(props: Props) {
           className="flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-60"
         >
           <Save aria-hidden="true" size={16} />
-          {isPending ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Buat Akun"}
+          {isPending ? t("saving") : isEdit ? t("saveChanges") : t("create")}
         </button>
       </div>
     </form>

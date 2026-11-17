@@ -7,8 +7,10 @@ import ThemeToggle from "@/components/theme/ThemeToggle";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Plus } from "lucide-react";
 import Image from "next/image";
 import { signIn } from "next-auth/react";
+import { useTranslations } from "next-intl";
 
 export default function Login() {
+  const t = useTranslations("Login");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -47,7 +49,7 @@ export default function Login() {
         <div className="leading-tight">
           <p className="text-sm font-bold text-foreground">KlinikPulse SIM</p>
           <p className="text-[9px] font-medium tracking-wide text-foreground/65">
-            PORTAL STAF &amp; MANAJEMEN
+            {t("portalLabel")}
           </p>
         </div>
 
@@ -69,11 +71,10 @@ export default function Login() {
             id="login-title"
             className="text-[22px] font-bold tracking-tight sm:text-2xl"
           >
-            Masuk ERM &amp; SIM Klinik
+            {t("title")}
           </h1>
           <p className="mt-1 text-sm text-foreground/70">
-            Silakan masukkan kredensial resmi faskes Anda untuk mengakses sistem
-            ERM &amp; SIM Klinik.
+            {t("description")}
           </p>
 
           <form className="mt-5 space-y-3" action={handleSubmit}>
@@ -82,7 +83,7 @@ export default function Login() {
                 htmlFor="email"
                 className="mb-1 block text-xs font-semibold"
               >
-                Email
+                {t("email")}
               </label>
               <div className="flex h-11 items-center gap-3 rounded-lg bg-surface-muted px-3 text-foreground/70 focus-within:ring-2 focus-within:ring-primary/40">
                 {/* Ikon email */}
@@ -92,7 +93,7 @@ export default function Login() {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="Contoh: ari@gmail.com"
+                  placeholder={t("emailPlaceholder")}
                   className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-foreground/40"
                 />
               </div>
@@ -103,7 +104,7 @@ export default function Login() {
                 htmlFor="password"
                 className="mb-1 block text-xs font-semibold"
               >
-                Kata Sandi
+                {t("password")}
               </label>
               <div className="flex h-11 items-center gap-3 rounded-lg bg-surface-muted px-3 text-foreground/70 focus-within:ring-2 focus-within:ring-primary/40">
                 {/* Ikon kata sandi */}
@@ -113,7 +114,7 @@ export default function Login() {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  placeholder="••••••••••••"
+                  placeholder={t("passwordPlaceholder")}
                   className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-foreground/40"
                 />
                 <button
@@ -122,8 +123,8 @@ export default function Login() {
                   className="shrink-0"
                   aria-label={
                     showPassword
-                      ? "Sembunyikan kata sandi"
-                      : "Tampilkan kata sandi"
+                      ? t("hidePassword")
+                      : t("showPassword")
                   }
                 >
                   {showPassword ? (
@@ -142,13 +143,13 @@ export default function Login() {
                   name="remember"
                   className="size-4 accent-primary"
                 />
-                Ingat perangkat (30 hari)
+                {t("remember")}
               </label>
               <a
                 href="#"
                 className="shrink-0 font-semibold text-accent-ink hover:underline"
               >
-                Lupa Kata Sandi?
+                {t("forgotPassword")}
               </a>
             </div>
 
@@ -179,14 +180,14 @@ export default function Login() {
             >
               {/* Tombol masuk */}
               <ArrowRight aria-hidden="true" size={16} />
-              {isLoading ? "Memproses..." : "Masuk ke Dashboard"}
+              {isLoading ? t("submitting") : t("submit")}
             </button>
           </form>
 
           <div className="my-5 flex items-center gap-3">
             <span className="h-px flex-1 bg-line" />
             <span className="text-[9px] font-semibold tracking-widest text-foreground/65">
-              ATAU VERIFIKASI ALTERNATIF
+              {t("alternativeVerification")}
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
@@ -202,7 +203,7 @@ export default function Login() {
               width={16}
               height={16}
             />
-            Login dengan Google
+            {t("google")}
           </button>
         </section>
 
@@ -221,7 +222,7 @@ export default function Login() {
               strokeLinejoin="round"
             />
           </svg>
-          Kendala akun? IT Helpdesk Ext. 1044
+          {t("accountHelp")}
         </p>
       </main>
 

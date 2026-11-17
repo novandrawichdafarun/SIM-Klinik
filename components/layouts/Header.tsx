@@ -11,6 +11,7 @@ import { getProfileAction } from "@/actions/profile";
 import type { UserProfile } from "@/types/profile";
 import { roleLabel } from "@/utils/format";
 import LanguageSwitcher from "../language/LanguageSwitcher";
+import { useTranslations } from "next-intl";
 
 type ProfileState = {
   userId: string;
@@ -18,6 +19,8 @@ type ProfileState = {
 };
 
 export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
+  const t = useTranslations("Header");
+  const navT = useTranslations("Navigation");
   const { data: session } = useSession();
   const userId = session?.user?.id;
   const [profileState, setProfileState] = useState<ProfileState | null>(null);
@@ -50,16 +53,16 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
       : null;
 
   const displayName =
-    profile?.namaLengkap || profile?.email || "Profil tidak tersedia";
+    profile?.namaLengkap || profile?.email || t("profileUnavailable");
   const displayRole =
     profile?.jenisKaryawan || (profile ? roleLabel(profile.role) : "");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function handleLogout() {
     const setuju = await konfirmasi({
-      judul: "Keluar dari aplikasi?",
-      pesan: "Anda perlu masuk kembali untuk melanjutkan pekerjaan.",
-      teksYa: "Ya, keluar",
+      judul: t("logoutTitle"),
+      pesan: t("logoutMessage"),
+      teksYa: t("logoutConfirm"),
       tipe: "peringatan",
     });
     if (!setuju) return;
@@ -74,7 +77,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
   return (
     <header className="flex h-16.5 items-center justify-between border-b border-line bg-surface px-4 lg:justify-end lg:px-6 print:hidden">
       <button
-        aria-label="Buka menu"
+        aria-label={navT("openMenu")}
         className="text-ink lg:hidden"
         onClick={onMenuClick}
       >
@@ -122,9 +125,9 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
         >
           <LogOut aria-hidden="true" size={16} />
           <span className="hidden sm:inline">
-            {isLoggingOut ? "Keluar..." : "Keluar"}
+            {isLoggingOut ? t("loggingOut") : t("logout")}
           </span>
-          <span className="sr-only sm:hidden">Keluar</span>
+          <span className="sr-only sm:hidden">{t("logout")}</span>
         </button>
       </div>
     </header>

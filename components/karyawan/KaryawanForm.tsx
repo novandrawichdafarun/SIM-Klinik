@@ -7,6 +7,7 @@ import { saveKaryawanAction } from "@/actions/karyawan";
 import { useFeedbackAksi } from "@/components/feedback/useFeedbackAksi";
 import type { ActionResponse } from "@/types/action";
 import type { KaryawanFormValues, Poli } from "@/types/karyawan";
+import { useTranslations } from "next-intl";
 
 const JABATAN_SARAN = [
   "Dokter Umum",
@@ -82,6 +83,8 @@ export default function KaryawanForm({
   poli: Poli[];
   initialValues: KaryawanFormValues | null;
 }) {
+  const t = useTranslations("Employee");
+  const commonT = useTranslations("Common");
   const idKaryawan = initialValues?.idKaryawan ?? null;
   const isEdit = idKaryawan !== null;
 
@@ -110,9 +113,9 @@ export default function KaryawanForm({
     >
 
       <section className="rounded-xl border border-line bg-surface p-5 shadow-sm">
-        <h2 className="mb-4 text-[15px] font-bold">Identitas</h2>
+        <h2 className="mb-4 text-[15px] font-bold">{t("identity")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Nama lengkap (dengan gelar)" htmlFor="namaLengkap" required>
+          <Field label={`${t("name")} (with title)`} htmlFor="namaLengkap" required>
             <input
               id="namaLengkap"
               name="namaLengkap"
@@ -120,7 +123,7 @@ export default function KaryawanForm({
               onChange={set("namaLengkap")}
               maxLength={100}
               required
-              placeholder="Contoh: dr. Rina Kartika"
+              placeholder={t("exampleName")}
               className={inputClass}
             />
           </Field>
@@ -136,14 +139,14 @@ export default function KaryawanForm({
           >
             <input
               id="NIP"
-              value={initialValues?.NIP ?? "Otomatis (KRY-xxxx)"}
+              value={initialValues?.NIP ?? t("autoNip")}
               readOnly
               aria-readonly="true"
               tabIndex={-1}
               className={readOnlyClass}
             />
           </Field>
-          <Field label="No. identitas (NIK)" htmlFor="NIK" required hint="16 digit angka">
+          <Field label={t("idNumber")} htmlFor="NIK" required hint={t("digits16")}>
             <input
               id="NIK"
               name="NIK"
@@ -156,7 +159,7 @@ export default function KaryawanForm({
               className={inputClass}
             />
           </Field>
-          <Field label="No. HP / WhatsApp" htmlFor="noHp">
+          <Field label={`${t("phone")} / WhatsApp`} htmlFor="noHp">
             <input
               id="noHp"
               name="noHp"
@@ -172,10 +175,10 @@ export default function KaryawanForm({
       </section>
 
       <section className="rounded-xl border border-line bg-surface p-5 shadow-sm">
-        <h2 className="mb-4 text-[15px] font-bold">Jabatan &amp; Legalitas</h2>
+        <h2 className="mb-4 text-[15px] font-bold">{t("positionLegal")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <Field
-            label="Jabatan"
+            label={t("position")}
             htmlFor="jenisKaryawan"
             required
             hint="Jabatan Pimpinan Klinik otomatis memakai akun Super Admin."
@@ -196,7 +199,7 @@ export default function KaryawanForm({
               ))}
             </datalist>
           </Field>
-          <Field label="Unit kerja (poli)" htmlFor="idPoli" required>
+          <Field label={`${t("unit")} (clinic)`} htmlFor="idPoli" required>
             <select
               id="idPoli"
               name="idPoli"
@@ -215,7 +218,7 @@ export default function KaryawanForm({
               ))}
             </select>
           </Field>
-          <Field label="Nomor STR" htmlFor="STR" hint="Kosongkan untuk staf non-medis">
+          <Field label={t("str")} htmlFor="STR" hint={t("nonMedicalHint")}>
             <input
               id="STR"
               name="STR"
@@ -225,7 +228,7 @@ export default function KaryawanForm({
               className={inputClass}
             />
           </Field>
-          <Field label="Nomor SIP" htmlFor="SIP" hint="Kosongkan untuk staf non-medis">
+          <Field label={t("sip")} htmlFor="SIP" hint={t("nonMedicalHint")}>
             <input
               id="SIP"
               name="SIP"
@@ -236,7 +239,7 @@ export default function KaryawanForm({
             />
           </Field>
           <Field
-            label="Status karyawan"
+            label={t("status")}
             htmlFor="statusAktif"
             hint="Karyawan nonaktif tidak dapat login dan langsung dikeluarkan dari semua perangkat."
           >
@@ -247,8 +250,8 @@ export default function KaryawanForm({
               onChange={set("statusAktif")}
               className={inputClass}
             >
-              <option value="1">Aktif</option>
-              <option value="0">Nonaktif</option>
+              <option value="1">{commonT("active")}</option>
+              <option value="0">{commonT("inactive")}</option>
             </select>
           </Field>
         </div>
@@ -259,7 +262,7 @@ export default function KaryawanForm({
           href={isEdit ? `/karyawan/${idKaryawan}` : "/karyawan"}
           className="flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-semibold hover:bg-surface-hover"
         >
-          Batal
+          {t("cancel")}
         </Link>
         <button
           type="submit"
@@ -267,7 +270,7 @@ export default function KaryawanForm({
           className="flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-60"
         >
           <Save aria-hidden="true" size={16} />
-          {isPending ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Karyawan"}
+          {isPending ? t("saving") : isEdit ? t("saveChanges") : t("saveEmployee")}
         </button>
       </div>
     </form>

@@ -7,6 +7,7 @@ import { Info, Pencil, Search, X } from "lucide-react";
 import { setPembagianJasaAction } from "@/actions/tarif-jasa";
 import type { TarifJasaPageData, TarifLayanan } from "@/types/jasa";
 import { formatDesimal, formatRupiah, formatTanggal } from "@/utils/format";
+import { useTranslations } from "next-intl";
 
 const POLI_FILTERS = ["Semua", "Poli Umum", "Poli Gigi"] as const;
 type PoliFilter = (typeof POLI_FILTERS)[number];
@@ -24,7 +25,8 @@ function Bagian({
   biaya: number;
   muted?: boolean;
 }) {
-  if (persen === null) return <span className="text-xs text-ink-3">Belum diatur</span>;
+  const t = useTranslations("Rates");
+  if (persen === null) return <span className="text-xs text-ink-3">{t("unconfigured")}</span>;
   return (
     <div>
       <span
@@ -54,6 +56,7 @@ function PembagianDialog({
   onClose: () => void;
   onSaved: (message: string) => void;
 }) {
+  const t = useTranslations("Rates");
   const dialogRef = useRef<HTMLDivElement>(null);
   const [dokter, setDokter] = useState(l.persenDokter !== null ? String(l.persenDokter) : "");
   const [perawat, setPerawat] = useState(l.persenPerawat !== null ? String(l.persenPerawat) : "");
@@ -81,7 +84,7 @@ function PembagianDialog({
         toast.error(res.error);
         return;
       }
-      onSaved(res.message ?? "Pembagian jasa berhasil disimpan.");
+      onSaved(res.message ?? t("save"));
     });
   }
 
@@ -127,16 +130,16 @@ function PembagianDialog({
         <header className="flex items-start justify-between gap-3 border-b border-line p-5">
           <div>
             <h2 id="judul-pembagian" className="text-[17px] font-bold">
-              Pembagian Jasa · {l.namaLayanan}
+              {t("serviceSplit", { service: l.namaLayanan })}
             </h2>
             <p className="mt-0.5 text-xs text-ink-3">
-              {l.kodeLayanan} · {l.namaPoli} · Biaya {formatRupiah(l.biaya)}
+              {t("details", { code: l.kodeLayanan, clinic: l.namaPoli, amount: formatRupiah(l.biaya) })}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label={t("close")}
             className="grid size-8 place-items-center rounded-lg hover:bg-surface-hover"
           >
             <X aria-hidden="true" size={18} />
@@ -146,15 +149,15 @@ function PembagianDialog({
         <form onSubmit={simpan} className="space-y-4 p-5">
           <input type="hidden" name="idLayanan" value={l.idLayanan} />
           <div className="grid grid-cols-2 gap-3">
-            {inputPersen("persenDokter", "Persentase dokter", dokter, setDokter)}
-            {inputPersen("persenPerawat", "Persentase perawat", perawat, setPerawat)}
+            {inputPersen("persenDokter", t("doctorPercentage"), dokter, setDokter)}
+            {inputPersen("persenPerawat", t("nursePercentage"), perawat, setPerawat)}
           </div>
 
           {/* Rincian pembagian biaya */}
           <dl className="divide-y divide-line rounded-lg border border-line text-sm">
             {[
-              ["Jasa dokter", pDokter],
-              ["Jasa perawat", pPerawat],
+              [t("doctorFee"), pDokter],
+              [t("nurseFee"), pPerawat],
             ].map(([label, p]) => (
               <div key={label as string} className="flex justify-between px-4 py-2.5">
                 <dt className="text-ink-2">
@@ -169,7 +172,7 @@ function PembagianDialog({
               className={`flex justify-between px-4 py-2.5 ${lebih ? "bg-danger-soft" : "bg-surface-muted"}`}
             >
               <dt className={lebih ? "font-semibold text-danger-ink" : "font-semibold"}>
-                Pemasukan klinik ({fmtPersen(pKlinik)})
+                {t("clinicIncome")} ({fmtPersen(pKlinik)})
               </dt>
               <dd className={`font-bold tabular-nums ${lebih ? "text-danger-ink" : ""}`}>
                 {lebih
@@ -181,14 +184,12 @@ function PembagianDialog({
 
           {lebih && (
             <p role="alert" className="text-xs font-semibold text-danger-ink">
-              Total persentase dokter dan perawat melebihi 100%.
+              {t("percentageError")}
             </p>
           )}
           <p className="flex items-start gap-2 text-xs text-ink-3">
             <Info aria-hidden="true" size={14} className="mt-0.5 shrink-0" />
-            Berlaku mulai hari ini. Tindakan sebelumnya tetap memakai tarif lamanya (tindakan yang
-            belum punya tarif ikut memakai tarif ini); jasa perawat hanya diberikan bila pemeriksaan
-            didampingi perawat (jika tidak, bagiannya masuk ke klinik).
+            {t("effectiveNote")}
           </p>
 
           <div className="flex justify-end gap-2 pt-1">
@@ -197,14 +198,14 @@ function PembagianDialog({
               onClick={onClose}
               className="h-10 rounded-lg border border-line px-4 text-sm font-semibold hover:bg-surface-hover"
             >
-              Batal
+              {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={isSaving || lebih}
               className="h-10 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-50"
             >
-              {isSaving ? "Menyimpan..." : "Simpan"}
+              {isSaving ? t("saving") : t("save")}
             </button>
           </div>
         </form>
@@ -218,6 +219,8 @@ function PembagianDialog({
 /* ------------------------------------------------------------------ */
 
 export default function TarifJasaView({ layanan }: TarifJasaPageData) {
+  const t = useTranslations("Rates");
+  const serviceT = useTranslations("Service");
   const router = useRouter();
   const [poli, setPoli] = useState<PoliFilter>("Semua");
   const [query, setQuery] = useState("");
@@ -247,8 +250,8 @@ export default function TarifJasaView({ layanan }: TarifJasaPageData) {
       onClick={() => {
         setDipilih(l);
       }}
-      aria-label={`Atur pembagian jasa ${l.namaLayanan}`}
-      title="Atur pembagian jasa"
+      aria-label={t("serviceSplit", { service: l.namaLayanan })}
+      title={t("serviceSplit", { service: l.namaLayanan })}
       className="inline-grid size-8 place-items-center rounded-lg border border-line bg-surface hover:bg-surface-hover"
     >
       <Pencil aria-hidden="true" size={15} />
@@ -260,14 +263,11 @@ export default function TarifJasaView({ layanan }: TarifJasaPageData) {
       <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
         <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:p-5">
           <div>
-            <h2 className="text-[17px] font-bold">Pembagian Jasa per Layanan</h2>
-            <p className="text-xs text-ink-3">
-              {sudahDiatur} dari {layanan.length} layanan sudah diatur · sisa persentase menjadi
-              pemasukan klinik
-            </p>
+            <h2 className="text-[17px] font-bold">{t("sectionTitle")}</h2>
+            <p className="text-xs text-ink-3">{t("configuredSummary", { configured: sudahDiatur, total: layanan.length })}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-            <div role="group" aria-label="Filter poli" className="flex gap-2">
+            <div role="group" aria-label={t("filterClinic")} className="flex gap-2">
               {POLI_FILTERS.map((p) => (
                 <button
                   key={p}
@@ -280,18 +280,18 @@ export default function TarifJasaView({ layanan }: TarifJasaPageData) {
                       : "border-line bg-surface hover:bg-surface-hover"
                   }`}
                 >
-                  {p}
+                  {p === "Semua" ? t("all") : p === "Poli Umum" ? serviceT("generalClinic") : serviceT("dentalClinic")}
                 </button>
               ))}
             </div>
             <label className="flex h-10 w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 md:w-60">
               <Search aria-hidden="true" size={16} className="shrink-0 text-ink-3" />
-              <span className="sr-only">Cari layanan</span>
+              <span className="sr-only">{t("search")}</span>
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari layanan..."
+                placeholder={t("search")}
                 className="w-full bg-transparent text-sm outline-none placeholder:text-ink-3"
               />
             </label>
@@ -303,14 +303,14 @@ export default function TarifJasaView({ layanan }: TarifJasaPageData) {
           <table className="w-full min-w-220 border-collapse text-left text-sm">
             <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
               <tr className="h-10">
-                <th className="pl-5">Layanan</th>
-                <th className="px-3">Poli</th>
-                <th className="px-3">Biaya tindakan</th>
-                <th className="px-3">Dokter</th>
-                <th className="px-3">Perawat</th>
-                <th className="px-3">Klinik (sisa)</th>
-                <th className="px-3">Berlaku mulai</th>
-                <th className="pr-5 text-center">Aksi</th>
+                <th className="pl-5">{t("service")}</th>
+                <th className="px-3">{t("clinic")}</th>
+                <th className="px-3">{t("procedureCost")}</th>
+                <th className="px-3">{t("doctor")}</th>
+                <th className="px-3">{t("nurse")}</th>
+                <th className="px-3">{t("clinicRemaining")}</th>
+                <th className="px-3">{t("effectiveFrom")}</th>
+                <th className="pr-5 text-center">{t("actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -323,7 +323,7 @@ export default function TarifJasaView({ layanan }: TarifJasaPageData) {
                     <span className="font-semibold">{l.namaLayanan}</span>
                     <span className="block text-xs text-ink-3">
                       {l.kodeLayanan}
-                      {!l.aktif && " · nonaktif"}
+                      {!l.aktif && ` · ${t("inactive")}`}
                     </span>
                   </td>
                   <td className="px-3">{l.namaPoli}</td>
@@ -360,8 +360,8 @@ export default function TarifJasaView({ layanan }: TarifJasaPageData) {
                   </p>
                   <p className="mt-1 text-xs text-ink-2">
                     {k === null
-                      ? "Belum diatur"
-                      : `Dokter ${fmtPersen(l.persenDokter ?? 0)} · Perawat ${fmtPersen(l.persenPerawat ?? 0)} · Klinik ${fmtPersen(k)}`}
+                      ? t("unconfigured")
+                      : `${t("doctorSummary", { percentage: fmtPersen(l.persenDokter ?? 0) })} · ${t("nurseSummary", { percentage: fmtPersen(l.persenPerawat ?? 0) })} · ${t("clinicSummary", { percentage: fmtPersen(k) })}`}
                   </p>
                 </div>
                 {aksi(l)}
@@ -373,8 +373,8 @@ export default function TarifJasaView({ layanan }: TarifJasaPageData) {
         {filtered.length === 0 && (
           <p className="px-5 py-8 text-center text-sm text-ink-3">
             {layanan.length === 0
-              ? "Belum ada layanan. Tambahkan dulu di menu Katalog Layanan."
-              : "Tidak ada layanan yang cocok dengan filter."}
+              ? t("emptyCatalog")
+              : t("noMatch")}
           </p>
         )}
       </section>

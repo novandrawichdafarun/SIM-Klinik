@@ -9,6 +9,7 @@ import { createInvoiceAction } from "@/actions/invoice";
 import { SearchBox } from "@/components/rekap-pasien/RekapToolbar";
 import type { InvoiceHarianData, KunjunganTagihan } from "@/types/invoice";
 import { formatDesimal, formatHariTanggal, formatRupiah } from "@/utils/format";
+import { useTranslations } from "next-intl";
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
@@ -21,11 +22,12 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
 }
 
 function StatusInvoice({ k }: { k: KunjunganTagihan }) {
+  const t = useTranslations("Invoice");
   const [label, cls] = !k.idInvoice
-    ? ["Belum dibuat", "bg-neutral-soft text-ink-2"]
+    ? [t("notCreated"), "bg-neutral-soft text-ink-2"]
     : k.statusKirim
-      ? ["Terkirim", "bg-accent-soft text-accent-ink"]
-      : ["Belum dikirim", "bg-warning-soft text-warning-ink"];
+      ? [t("sent"), "bg-accent-soft text-accent-ink"]
+      : [t("notSent"), "bg-warning-soft text-warning-ink"];
   return (
     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${cls}`}>
       {label}
@@ -34,6 +36,7 @@ function StatusInvoice({ k }: { k: KunjunganTagihan }) {
 }
 
 export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData; q: string }) {
+  const t = useTranslations("Invoice");
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -51,10 +54,10 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
     setMembuat(idKunjungan);
     const res = await createInvoiceAction(idKunjungan);
     if (res.success && res.data) {
-      toast.success(res.message ?? "Invoice berhasil dibuat.");
+      toast.success(res.message ?? t("invoiceCreated"));
       router.push(`/invoice-digital/${res.data.idInvoice}`);
     } else {
-      toast.error(res.success ? "Gagal membuat invoice." : res.error);
+      toast.error(res.success ? t("invoiceCreateFailed") : res.error);
       setMembuat(null);
     }
   }
@@ -62,13 +65,13 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
   return (
     <>
       <div className="mb-5 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <Tile label="Kunjungan selesai" value={String(r.kunjunganSelesai)} />
-        <Tile label="Invoice dibuat" value={`${r.invoiceDibuat} / ${r.kunjunganSelesai}`} />
-        <Tile label="Terkirim via WhatsApp" value={String(r.terkirim)} />
+        <Tile label={t("visitsCompleted")} value={String(r.kunjunganSelesai)} />
+        <Tile label={t("invoicesCreated")} value={`${r.invoiceDibuat} / ${r.kunjunganSelesai}`} />
+        <Tile label={t("sentViaWhatsApp")} value={String(r.terkirim)} />
         <Tile
-          label="Rating klinik"
+          label={t("clinicRating")}
           value={r.rataKlinik !== null ? `${formatDesimal(r.rataKlinik)} / 5` : "–"}
-          hint={`${r.ratingMasuk} rating masuk hari ini · rata-rata 30 hari`}
+          hint={`${r.ratingMasuk} ${t("ratingsToday")}`}
         />
       </div>
 
@@ -79,11 +82,11 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
         }`}
       >
         <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:p-5">
-          <SearchBox q={q} placeholder="Cari pasien, No. RM, HP, atau no. invoice" />
+          <SearchBox q={q} placeholder={t("searchPlaceholder")} />
           <label className="relative flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 text-sm whitespace-nowrap hover:bg-surface-hover md:ml-auto">
             <CalendarDays aria-hidden="true" size={15} className="text-ink-3" />
             {formatHariTanggal(data.tanggal)}
-            <span className="sr-only">Pilih tanggal kunjungan</span>
+            <span className="sr-only">{t("selectVisitDate")}</span>
             <input
               type="date"
               value={data.tanggal}
@@ -98,13 +101,13 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
           <table className="w-full min-w-200 border-collapse text-left text-sm">
             <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
               <tr className="h-10">
-                <th className="pl-5">Jam</th>
-                <th className="px-3">Pasien</th>
-                <th className="px-3">Layanan</th>
-                <th className="px-3">Dokter</th>
-                <th className="px-3 text-right">Total</th>
-                <th className="px-3">Invoice</th>
-                <th className="px-3">Rating</th>
+                <th className="pl-5">{t("time")}</th>
+                <th className="px-3">{t("patient")}</th>
+                <th className="px-3">{t("service")}</th>
+                <th className="px-3">{t("doctor")}</th>
+                <th className="px-3 text-right">{t("total")}</th>
+                <th className="px-3">{t("invoice")}</th>
+                <th className="px-3">{t("rating")}</th>
                 <th className="pr-5 text-right">
                   <span className="sr-only">Aksi</span>
                 </th>
@@ -117,7 +120,7 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
                   <td className="px-3">
                     <span className="font-semibold">{k.namaPasien}</span>
                     <span className="block text-xs text-ink-3">
-                      {k.NoRM} · {k.noHp ?? "tanpa no. HP"}
+                      {k.NoRM} / {k.noHp ?? t("noPhone")}
                     </span>
                   </td>
                   <td className="max-w-56 px-3">
@@ -127,7 +130,7 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
                   <td className="px-3 text-right font-semibold tabular-nums">
                     {formatRupiah(k.total)}
                     {!k.idInvoice && (
-                      <span className="block text-[11px] font-normal text-ink-3">perkiraan</span>
+                      <span className="block text-[11px] font-normal text-ink-3">{t("estimated")}</span>
                     )}
                   </td>
                   <td className="px-3">
@@ -144,10 +147,10 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
                           size={13}
                           className="fill-amber-400 text-amber-400"
                         />
-                        Sudah
+                        {t("rated")}
                       </span>
                     ) : (
-                      <span className="text-xs text-ink-3">Belum</span>
+                      <span className="text-xs text-ink-3">{t("notYet")}</span>
                     )}
                   </td>
                   <td className="pr-5 text-right">
@@ -156,7 +159,7 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
                         href={`/invoice-digital/${k.idInvoice}`}
                         className="inline-flex h-9 items-center gap-1 rounded-lg border border-line px-3 text-sm font-semibold whitespace-nowrap hover:bg-surface-hover"
                       >
-                        Lihat <ChevronRight aria-hidden="true" size={15} />
+                        {t("view")} <ChevronRight aria-hidden="true" size={15} />
                       </Link>
                     ) : data.bisaBuat ? (
                       <button
@@ -166,7 +169,7 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
                         className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 text-sm font-semibold whitespace-nowrap text-white shadow-sm hover:bg-emerald-600 disabled:opacity-60"
                       >
                         <FilePlus2 aria-hidden="true" size={15} />
-                        {membuat === k.idKunjungan ? "Membuat…" : "Buat Invoice"}
+                        {membuat === k.idKunjungan ? t("creating") : t("createInvoice")}
                       </button>
                     ) : (
                       <span className="text-xs text-ink-3">-</span>
@@ -178,8 +181,8 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
                 <tr>
                   <td colSpan={8} className="h-24 text-center text-sm text-ink-3">
                     {q
-                      ? `Tidak ada kunjungan yang cocok dengan "${q}".`
-                      : `Belum ada kunjungan selesai pada ${formatHariTanggal(data.tanggal)}.`}
+                      ? t("noMatchingVisits", { query: q })
+                      : t("noCompletedVisits", { date: formatHariTanggal(data.tanggal) })}
                   </td>
                 </tr>
               )}
@@ -188,7 +191,7 @@ export default function InvoiceHarianView({ data, q }: { data: InvoiceHarianData
         </div>
       </section>
       <p className="mt-3 text-xs text-ink-3">
-        Invoice dapat dibuat setelah dokter mengisi diagnosa (status kunjungan selesai).
+        {t("invoiceRule")}
       </p>
     </>
   );

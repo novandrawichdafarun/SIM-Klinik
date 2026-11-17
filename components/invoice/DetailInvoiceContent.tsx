@@ -4,11 +4,13 @@ import Breadcrumb from "../ui/Breadcrumb";
 import InvoiceKertas from "./InvoiceKertas";
 import KirimInvoicePanel from "./KirimInvoicePanel";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 export default async function DetailInvoiceContent({
   params,
 }: Pick<PageProps<"/invoice-digital/[id]">, "params">) {
   const { id } = await params;
+  const t = await getTranslations("Invoice");
   const idInvoice = Number(id);
   if (!Number.isInteger(idInvoice) || idInvoice <= 0) notFound();
 
@@ -16,7 +18,7 @@ export default async function DetailInvoiceContent({
   if (!res.success || !res.data) {
     return (
       <ErrorBox
-        message={res.success ? "Invoice tidak ditemukan." : res.error}
+        message={res.success ? t("invoiceNotFound") : res.error}
       />
     );
   }
@@ -26,7 +28,7 @@ export default async function DetailInvoiceContent({
       <Breadcrumb
         items={[
           {
-            label: "Invoice Digital",
+            label: t("digital"),
             href: `/invoice-digital?tanggal=${invoice.tglKunjungan}`,
           },
           { label: invoice.nomorInvoice },

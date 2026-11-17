@@ -10,6 +10,7 @@ import {
   type MatriksHakAkses,
 } from "@/types/hak-akses";
 import { roleLabel } from "@/utils/format";
+import { useTranslations } from "next-intl";
 
 const AKSI_LABEL: Record<AksiHakAkses, string> = {
   lihat: "Lihat",
@@ -36,6 +37,7 @@ export default function HakAksesAwal({
   onChange: (next: MatriksHakAkses) => void;
   onReset: () => void;
 }) {
+  const t = useTranslations("Access");
   const isSuperAdmin = role === "super_admin";
 
   const grup = useMemo(() => {
@@ -63,23 +65,22 @@ export default function HakAksesAwal({
     <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
       <header className="flex flex-wrap items-start justify-between gap-3 p-5">
         <div>
-          <h2 className="text-[15px] font-bold">Hak Akses Awal</h2>
+          <h2 className="text-[15px] font-bold">{t("initialTitle")}</h2>
           <p className="mt-0.5 text-xs text-ink-3">
-            Dicentang otomatis sesuai role <strong>{roleLabel(role)}</strong>. Bisa disesuaikan
-            sekarang atau nanti di menu Hak Akses.
+            {t("initialDescription", { role: roleLabel(role) })}
           </p>
         </div>
         {!isSuperAdmin && (
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold">
-              {aktif} dari {fitur.length} fitur aktif
+              {t("activeOf", { active: aktif, total: fitur.length })}
             </span>
             <button
               type="button"
               onClick={onReset}
               className="flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-semibold hover:bg-surface-hover"
             >
-              <RotateCcw aria-hidden="true" size={13} /> Kembalikan default
+              <RotateCcw aria-hidden="true" size={13} /> {t("reset")}
             </button>
           </div>
         )}
@@ -88,7 +89,7 @@ export default function HakAksesAwal({
       {isSuperAdmin ? (
         <p className="flex items-start gap-2 border-t border-line bg-accent-soft px-5 py-3 text-sm text-accent-ink">
           <Info aria-hidden="true" size={16} className="mt-0.5 shrink-0" />
-          Super Admin (Pimpinan Klinik) otomatis memiliki seluruh akses.
+          {t("superAdminAuto")}
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -96,11 +97,11 @@ export default function HakAksesAwal({
             <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
               <tr className="h-9">
                 <th scope="col" className="pl-5 text-left">
-                  Fitur
+                  {t("feature")}
                 </th>
                 {AKSI_HAK_AKSES.map((a) => (
                   <th key={a} scope="col" className="w-18 text-center">
-                    {AKSI_LABEL[a]}
+                    {t(AKSI_LABEL[a] === "Lihat" ? "view" : AKSI_LABEL[a] === "Tambah" ? "add" : AKSI_LABEL[a] === "Ubah" ? "edit" : "delete")}
                   </th>
                 ))}
               </tr>
@@ -122,7 +123,7 @@ export default function HakAksesAwal({
                       <span className="block font-semibold">{f.namaFitur}</span>
                       {f.khususSuperAdmin && (
                         <span className="block text-xs text-ink-3">
-                          Terkunci: khusus Super Admin
+                          {t("lockedSuperAdmin")}
                         </span>
                       )}
                     </th>
@@ -130,7 +131,7 @@ export default function HakAksesAwal({
                       <td key={a} className="text-center">
                         <input
                           type="checkbox"
-                          aria-label={`${AKSI_LABEL[a]} ${f.namaFitur}`}
+                          aria-label={`${t(AKSI_LABEL[a] === "Lihat" ? "view" : AKSI_LABEL[a] === "Tambah" ? "add" : AKSI_LABEL[a] === "Ubah" ? "edit" : "delete")} ${f.namaFitur}`}
                           checked={matriks[f.kodeFitur]?.[a] ?? false}
                           disabled={f.khususSuperAdmin}
                           onChange={(e) => toggle(f.kodeFitur, a, e.target.checked)}

@@ -8,12 +8,14 @@ import AntreanDiagnosaView from "./AntreanDiagnosaView";
 import KunjunganView from "./KunjunganView";
 import PasienListView from "./PasienListView";
 import { TabLink } from "./RekapToolbar";
+import { getTranslations } from "next-intl/server";
 
 type Tab = "kunjungan" | "saya" | "semua";
 
 export default async function RekapPasienContent({
   searchParams,
 }: Pick<PageProps<"/rekap-pasien">, "searchParams">) {
+  const t = await getTranslations("Patient");
   const sp = await searchParams;
   const str = (k: string) =>
     typeof sp[k] === "string" ? (sp[k] as string) : "";
@@ -60,18 +62,18 @@ export default async function RekapPasienContent({
       <div role="tablist" className="mb-5 flex gap-6 border-b border-line">
         {akses.bisaLihatKunjungan && (
           <TabLink href="/rekap-pasien" active={tab === "kunjungan"}>
-            Kunjungan Hari Ini
+            {t("visitToday")}
           </TabLink>
         )}
         <TabLink
           href="/rekap-pasien?tab=saya"
           active={tab === "saya" || hanyaSatuTab}
         >
-          Pasien Saya
+          {t("myPatients")}
         </TabLink>
         {akses.bisaLihatSemuaPasien && (
           <TabLink href="/rekap-pasien?tab=semua" active={tab === "semua"}>
-            Semua Pasien
+            {t("allPatients")}
           </TabLink>
         )}
       </div>

@@ -5,6 +5,7 @@ import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/StatusBadge";
 import type { KaryawanDetailPageData } from "@/types/kinerja";
 import { formatDesimal, formatTanggalWaktu, roleLabel } from "@/utils/format";
+import { useTranslations } from "next-intl";
 import KinerjaStatistik from "./KinerjaStatistik";
 import PeriodeSelect from "./PeriodeSelect";
 
@@ -18,6 +19,7 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
 }
 
 export default function KaryawanDetailView({ data }: { data: KaryawanDetailPageData }) {
+  const t = useTranslations("Employee");
   const { karyawan: k, rating, kinerja, periode } = data;
   const subtitle = [k.jenisKaryawan, k.namaPoli].filter(Boolean).join(" · ");
 
@@ -32,7 +34,7 @@ export default function KaryawanDetailView({ data }: { data: KaryawanDetailPageD
             className="flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-semibold shadow-sm hover:bg-surface-hover"
           >
             <Pencil aria-hidden="true" size={15} />
-            Ubah Data
+            {t("updateData")}
           </Link>
         </div>
       </div>
@@ -48,21 +50,21 @@ export default function KaryawanDetailView({ data }: { data: KaryawanDetailPageD
                 <Star aria-hidden="true" size={14} className="fill-chart text-chart" />
                 {rating.rataRata !== null
                   ? `${formatDesimal(rating.rataRata)} · ${rating.jumlahUlasan} ulasan`
-                  : "Belum ada rating"}
+                  : t("ratingUnavailable")}
               </p>
             </div>
           </section>
 
-          <Card title="Data Karyawan">
+          <Card title={t("employeeDataTitle")}>
             <dl>
-              <InfoRow label="ID karyawan (NIP)">{k.NIP}</InfoRow>
-              <InfoRow label="Nama lengkap">{k.namaLengkap}</InfoRow>
-              <InfoRow label="No. identitas (NIK)">{k.NIK}</InfoRow>
-              <InfoRow label="Jabatan">{k.jenisKaryawan}</InfoRow>
-              <InfoRow label="Poli">{k.namaPoli}</InfoRow>
-              <InfoRow label="No. HP">{k.noHp ?? "-"}</InfoRow>
-              <InfoRow label="Nomor STR">{k.STR ?? "-"}</InfoRow>
-              <InfoRow label="Nomor SIP">{k.SIP ?? "-"}</InfoRow>
+              <InfoRow label={t("employeeId")}>{k.NIP}</InfoRow>
+              <InfoRow label={t("fullName")}>{k.namaLengkap}</InfoRow>
+              <InfoRow label={t("identityNumber")}>{k.NIK}</InfoRow>
+              <InfoRow label={t("positionLabel")}>{k.jenisKaryawan}</InfoRow>
+              <InfoRow label={t("clinic")}>{k.namaPoli}</InfoRow>
+              <InfoRow label={t("phone")}>{k.noHp ?? "-"}</InfoRow>
+              <InfoRow label={t("strNumber")}>{k.STR ?? "-"}</InfoRow>
+              <InfoRow label={t("sipNumber")}>{k.SIP ?? "-"}</InfoRow>
               <InfoRow label="Status">
                 <StatusBadge active={k.statusAktif} />
               </InfoRow>
@@ -73,38 +75,38 @@ export default function KaryawanDetailView({ data }: { data: KaryawanDetailPageD
             {k.idUser ? (
               <>
                 <dl>
-                  <InfoRow label="Email">{k.email}</InfoRow>
+                  <InfoRow label={t("email")}>{k.email}</InfoRow>
                   <InfoRow label="Role">{roleLabel(k.role)}</InfoRow>
-                  <InfoRow label="Status akun">
+                  <InfoRow label={t("accountStatus")}>
                     <StatusBadge active={k.akunAktif === true} />
                   </InfoRow>
-                  <InfoRow label="Login terakhir">{formatTanggalWaktu(k.lastLoginAt)}</InfoRow>
-                  <InfoRow label="Hak akses">{k.jumlahFiturAktif} fitur</InfoRow>
+                  <InfoRow label={t("lastLogin")}>{formatTanggalWaktu(k.lastLoginAt)}</InfoRow>
+                  <InfoRow label={t("accessRights")}>{k.jumlahFiturAktif} {t("featureCount")}</InfoRow>
                 </dl>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link
                     href={`/hak-akses?user=${k.idUser}`}
                     className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-semibold hover:bg-surface-hover"
                   >
-                    <ShieldCheck aria-hidden="true" size={14} /> Atur hak akses
+                    <ShieldCheck aria-hidden="true" size={14} /> {t("setAccessAction")}
                   </Link>
                   <Link
                     href={`/akun/${k.idUser}/ubah`}
                     className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-semibold hover:bg-surface-hover"
                   >
-                    <Pencil aria-hidden="true" size={14} /> Ubah akun
+                    <Pencil aria-hidden="true" size={14} /> {t("editAccount")}
                   </Link>
                 </div>
               </>
             ) : (
               <div className="text-sm text-ink-3">
-                <p>Karyawan ini belum memiliki akun login.</p>
+                <p>{t("noLogin")}</p>
                 {k.statusAktif && (
                   <Link
                     href={`/akun/tambah?karyawan=${k.idKaryawan}`}
                     className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-white hover:bg-emerald-600"
                   >
-                    <KeyRound aria-hidden="true" size={14} /> Buat akun
+                    <KeyRound aria-hidden="true" size={14} /> {t("createAccount")}
                   </Link>
                 )}
               </div>

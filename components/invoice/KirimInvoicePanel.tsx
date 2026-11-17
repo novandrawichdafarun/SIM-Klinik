@@ -10,8 +10,9 @@ import { NAMA_KLINIK, nomorWhatsApp } from "@/libs/klinik";
 import type { InvoiceData } from "@/types/invoice";
 import { formatRupiah, formatTanggal, formatTanggalWaktu } from "@/utils/format";
 import Bintang from "./Bintang";
+import { useTranslations } from "next-intl";
 
-function SalinTautan({ label, url }: { label: string; url: string }) {
+function SalinTautan({ label, url, copiedLabel }: { label: string; url: string; copiedLabel: string }) {
   const [tersalin, setTersalin] = useState(false);
   return (
     <div>
@@ -31,7 +32,7 @@ function SalinTautan({ label, url }: { label: string; url: string }) {
             setTersalin(true);
             setTimeout(() => setTersalin(false), 1500);
           }}
-          aria-label={`Salin ${label}`}
+          aria-label={tersalin ? copiedLabel : `Copy ${label}`}
           className="grid size-9 shrink-0 place-items-center rounded-lg border border-line hover:bg-surface-hover"
         >
           {tersalin ? (
@@ -56,16 +57,21 @@ function SalinTautan({ label, url }: { label: string; url: string }) {
 
 const tanpaLangganan = () => () => {};
 
-function pesanWhatsApp(i: InvoiceData, urlInvoice: string, urlRating: string) {
+function pesanWhatsApp(
+  i: InvoiceData,
+  urlInvoice: string,
+  urlRating: string,
+  copy: { greeting: string; visitDate: string; total: string; viewInvoice: string; ratingRequest: string },
+) {
   return [
-    `Halo ${i.namaPasien}, terima kasih telah berkunjung ke ${NAMA_KLINIK}.`,
+    copy.greeting,
     "",
     `Invoice ${i.nomorInvoice}`,
-    `Tanggal kunjungan: ${formatTanggal(i.tglKunjungan)}`,
-    `Total bayar: ${formatRupiah(i.totalBayar)}`,
-    `Lihat invoice: ${urlInvoice}`,
+    `${copy.visitDate}: ${formatTanggal(i.tglKunjungan)}`,
+    `${copy.total}: ${formatRupiah(i.totalBayar)}`,
+    `${copy.viewInvoice}: ${urlInvoice}`,
     "",
-    "Bantu kami meningkatkan pelayanan dengan memberi rating (bintang 1-5) untuk dokter, perawat, dan klinik:",
+    copy.ratingRequest,
     urlRating,
   ].join("\n");
 }
@@ -77,6 +83,7 @@ export default function KirimInvoicePanel({
   invoice: InvoiceData;
   bisaKirim: boolean;
 }) {
+  const t = useTranslations("Invoice");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   // Tautan memakai alamat situs yang sedang dibuka (localhost saat pengembangan, domain saat online)
@@ -92,13 +99,21 @@ export default function KirimInvoicePanel({
 
   function kirim() {
     if (!wa || !origin) return;
-    const url = `https://wa.me/${wa}?text=${encodeURIComponent(pesanWhatsApp(i, urlInvoice, urlRating))}`;
+    const url = `https://wa.me/${wa}?text=${encodeURIComponent(
+      pesanWhatsApp(i, urlInvoice, urlRating, {
+        greeting: t("whatsappGreeting", { patient: i.namaPasien, clinic: NAMA_KLINIK }),
+        visitDate: t("visitDateLabel"),
+        total: t("totalPayable"),
+        viewInvoice: t("viewInvoice"),
+        ratingRequest: t("ratingRequest"),
+      }),
+    )}`;
     window.open(url, "_blank", "noopener,noreferrer");
     startTransition(async () => {
       const res = await tandaiTerkirimAction(i.idInvoice);
       if (!res.success) toast.error(res.error);
       else {
-        toast.success("WhatsApp dibuka dan invoice ditandai terkirim.");
+        toast.success(t("openedSent"));
         router.refresh();
       }
     });
@@ -106,16 +121,16 @@ export default function KirimInvoicePanel({
 
   return (
     <div className="space-y-5">
-      <Card title="Kirim ke Pasien">
+      <Card title={t("sendToPatient")}>
         <dl className="mb-4 space-y-1.5 text-sm">
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">No. WhatsApp</dt>
+            <dt className="text-ink-3">{t("whatsappNumber")}</dt>
             <dd className="font-semibold">{i.noHp ?? "-"}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-ink-3">Status</dt>
+            <dt className="text-ink-3">{t("status")}</dt>
             <dd className="font-semibold">
-              {i.statusKirim ? `Terkirim · ${formatTanggalWaktu(i.waktuKirim)}` : "Belum dikirim"}
+              {i.statusKirim ? `${t("sent")} / ${formatTanggalWaktu(i.waktuKirim)}` : t("notSent")}
             </dd>
           </div>
         </dl>
@@ -128,41 +143,40 @@ export default function KirimInvoicePanel({
             className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-50"
           >
             <MessageCircle aria-hidden="true" size={16} />
-            {i.statusKirim ? "Kirim Ulang via WhatsApp" : "Kirim via WhatsApp"}
+            {i.statusKirim ? t("resendWhatsApp") : t("sendWhatsApp")}
           </button>
         )}
         {!wa && (
           <p className="mt-2 text-xs text-ink-3">
-            Nomor HP pasien kosong atau tidak valid. Perbarui data pasien, atau salin tautan di
-            bawah dan kirim secara manual.
+            {t("invalidPhone")}
           </p>
         )}
 
         <div className="mt-5 space-y-3 border-t border-line pt-4">
-          <SalinTautan label="Tautan invoice" url={urlInvoice} />
-          <SalinTautan label="Tautan rating" url={urlRating} />
+          <SalinTautan label={t("invoiceLink")} url={urlInvoice} copiedLabel={t("copied")} />
+          <SalinTautan label={t("ratingLink")} url={urlRating} copiedLabel={t("copied")} />
         </div>
       </Card>
 
-      <Card title="Rating Pasien">
+      <Card title={t("patientRating")}>
         {i.rating ? (
           <dl className="space-y-2.5 text-sm">
             <div className="flex items-center justify-between gap-3">
-              <dt>Dokter{i.namaDokter ? ` · ${i.namaDokter}` : ""}</dt>
+              <dt>{t("doctor")}{i.namaDokter ? ` / ${i.namaDokter}` : ""}</dt>
               <dd>
                 <Bintang nilai={i.rating.nilaiDokter} />
               </dd>
             </div>
             {i.rating.nilaiPerawat !== null && (
               <div className="flex items-center justify-between gap-3">
-                <dt>Perawat{i.namaPerawat ? ` · ${i.namaPerawat}` : ""}</dt>
+                <dt>{t("nurse")}{i.namaPerawat ? ` / ${i.namaPerawat}` : ""}</dt>
                 <dd>
                   <Bintang nilai={i.rating.nilaiPerawat} />
                 </dd>
               </div>
             )}
             <div className="flex items-center justify-between gap-3">
-              <dt>Klinik</dt>
+              <dt>{t("clinic")}</dt>
               <dd>
                 <Bintang nilai={i.rating.nilaiKlinik} />
               </dd>
@@ -170,10 +184,10 @@ export default function KirimInvoicePanel({
             {i.rating.ulasan && (
               <p className="rounded-lg bg-surface-muted p-3 text-ink-2">“{i.rating.ulasan}”</p>
             )}
-            <p className="text-xs text-ink-3">Dikirim {formatTanggalWaktu(i.rating.createdAt)}</p>
+            <p className="text-xs text-ink-3">{t("sent")} {formatTanggalWaktu(i.rating.createdAt)}</p>
           </dl>
         ) : (
-          <p className="text-sm text-ink-3">Pasien belum memberikan rating.</p>
+          <p className="text-sm text-ink-3">{t("notRated")}</p>
         )}
       </Card>
     </div>

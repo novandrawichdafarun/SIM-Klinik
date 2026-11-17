@@ -11,11 +11,12 @@ import Avatar from "@/components/ui/Avatar";
 import StatusBadge from "@/components/ui/StatusBadge";
 import type { Akun, StatusAkunFilter } from "@/types/akun";
 import { formatTanggalWaktu, roleLabel } from "@/utils/format";
+import { useTranslations } from "next-intl";
 
-const FILTERS: { value: StatusAkunFilter; label: string }[] = [
-  { value: "semua", label: "Semua" },
-  { value: "aktif", label: "Aktif" },
-  { value: "nonaktif", label: "Nonaktif" },
+const FILTERS: { value: StatusAkunFilter; key: "all" | "active" | "inactive" }[] = [
+  { value: "semua", key: "all" },
+  { value: "aktif", key: "active" },
+  { value: "nonaktif", key: "inactive" },
 ];
 
 function buildUrl(q: string, status: StatusAkunFilter) {
@@ -44,6 +45,8 @@ export default function AkunTabel({
   q: string;
   status: StatusAkunFilter;
 }) {
+  const t = useTranslations("Account");
+  const commonT = useTranslations("Common");
   const router = useRouter();
   const [query, setQuery] = useState(q);
   const [isPending, startTransition] = useTransition();
@@ -60,9 +63,9 @@ export default function AkunTabel({
   async function handleDelete(akun: Akun) {
     const nama = akun.namaLengkap ?? akun.email;
     const setuju = await konfirmasi({
-      judul: `Hapus akun ${nama}?`,
-      pesan: `${akun.email}\n\nKaryawan tetap tersimpan, tetapi tidak bisa login dan hak aksesnya ikut terhapus. Tindakan ini tidak dapat dibatalkan.`,
-      teksYa: "Ya, hapus",
+      judul: t("deleteTitle", { name: nama }),
+      pesan: `${akun.email}\n\n${t("deleteMessage")}`,
+      teksYa: t("deleteConfirm"),
       tipe: "bahaya",
     });
     if (!setuju) return;
@@ -73,7 +76,7 @@ export default function AkunTabel({
       toast.error(result.error);
       return;
     }
-    toast.success(`Akun ${nama} berhasil dihapus.`);
+    toast.success(t("deleted", { name: nama }));
     startTransition(() => router.refresh());
   }
 
@@ -87,19 +90,19 @@ export default function AkunTabel({
             size={16}
             className="shrink-0 text-ink-2"
           />
-          <span className="sr-only">Cari akun</span>
+          <span className="sr-only">{t("search")}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari email atau nama..."
+            placeholder={t("search")}
             className="w-full bg-transparent text-sm outline-none placeholder:text-ink-3"
           />
         </label>
 
         <div
           role="group"
-          aria-label="Filter status akun"
+          aria-label={t("filterStatus")}
           className="flex gap-2"
         >
           {FILTERS.map((f) => (
@@ -113,7 +116,7 @@ export default function AkunTabel({
                   : "border-line bg-surface hover:bg-surface-hover"
               }`}
             >
-              {f.label}
+              {f.key === "all" ? commonT("all") : f.key === "active" ? t("active") : t("inactive")}
             </Link>
           ))}
         </div>
@@ -123,7 +126,7 @@ export default function AkunTabel({
           className="flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-[12px] font-semibold text-white shadow-md transition hover:bg-emerald-600 md:ml-auto"
         >
           <Plus aria-hidden="true" size={16} />
-          Tambah Akun
+          {t("add")}
         </Link>
       </div>
 
@@ -137,11 +140,11 @@ export default function AkunTabel({
           <table className="w-full min-w-200 border-collapse text-left text-sm">
             <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
               <tr className="h-10">
-                <th className="pl-5">Karyawan</th>
+                <th className="pl-5">{t("employee")}</th>
                 <th className="px-3">Email</th>
-                <th className="px-3">Status Akun</th>
-                <th className="px-3">Login Terakhir</th>
-                <th className="pr-5 text-center">Aksi</th>
+                <th className="px-3">{t("accountStatus")}</th>
+                <th className="px-3">{t("lastLogin")}</th>
+                <th className="pr-5 text-center">{commonT("actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -168,7 +171,7 @@ export default function AkunTabel({
                             )}
                             {isSelf && (
                               <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent-ink">
-                                Akun Anda
+                                {t("yourAccount")}
                               </span>
                             )}
                           </p>
@@ -188,7 +191,7 @@ export default function AkunTabel({
                         <Link
                           href={`/akun/${a.idUser}/ubah`}
                           aria-label={`Ubah akun ${a.email}`}
-                          title="Ubah akun"
+                          title={t("editAccount")}
                           className="grid size-8 place-items-center rounded-lg border border-line text-ink transition hover:bg-surface-hover hover:text-accent-ink"
                         >
                           <Pencil aria-hidden="true" size={15} />
@@ -200,8 +203,8 @@ export default function AkunTabel({
                           aria-label={`Hapus akun ${a.email}`}
                           title={
                             isSelf
-                              ? "Akun Anda tidak dapat dihapus"
-                              : "Hapus akun"
+                              ? t("cannotDeleteSelf")
+                              : commonT("delete")
                           }
                           className="grid size-8 place-items-center rounded-lg border border-danger-line bg-danger-soft text-danger-ink hover:bg-danger-line disabled:cursor-not-allowed disabled:border-line disabled:bg-surface disabled:text-ink-faint"
                         >
