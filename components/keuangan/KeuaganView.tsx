@@ -1,0 +1,114 @@
+"use client";
+import { Keuangan } from "@/types/keuangan";
+import { Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+
+const money = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
+
+export default function KeuanganView({
+  items,
+  q,
+  jenisTransaksi,
+}: {
+  items: Keuangan[];
+  q: string;
+  jenisTransaksi: "Semua" | "Pemasukan" | "Pengeluaran";
+}) {
+  const router = useRouter();
+  const [query, setQuery] = useState(q);
+  const [pending, start] = useTransition();
+  const submit = () =>
+    start(() =>
+      router.push(
+        `/keuangan?q=${encodeURIComponent(query)}&jenisTransaksi=${encodeURIComponent(jenisTransaksi)}`,
+      ),
+    );
+
+  return (
+    <>
+      <div className="mb-5 flex flex-col items-start gap-3 md:flex-row md:items-center">
+        <label className="flex h-14.5 w-full items-center gap-3 rounded-xl border border-line bg-surface px-4 shadow-sm md:h-11.5 md:max-w-120">
+          <Search size={16} className="text-ink-2" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && submit()}
+            placeholder="Cari Keuangan atau kode keuangan"
+            className="w-full bg-transparent text-xs outline-none"
+          />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {["Semua", "Pemasukan", "Pengeluaran"].map((v) => (
+            <button
+              key={v}
+              onClick={() =>
+                router.push(`/keuangan?jenisTransaksi=${encodeURIComponent(v)}`)
+              }
+              className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
+                jenisTransaksi === v && !(v === "Semua" && query)
+                  ? "border-emerald-400 bg-accent-soft text-accent-ink"
+                  : "border-line"
+              }`}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section
+        aria-busy={pending}
+        className={`overflow-hidden rounded-xl bg-surface shadow-sm transition-opacity ${
+          pending ? "opacity-60" : ""
+        }`}
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-190 border-collapse text-xs text-left">
+            <thead className="bg-surface-muted text-[9px] font-bold uppercase text-ink-2">
+              <tr className="h-9">
+                <th className="pl-4">Transaksi</th>
+                <th>Kategori</th>
+                <th>Nominal</th>
+                <th>Jenis Transaksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((i) => (
+                <tr key={i.idTransaksi} className="h-14 border-t border-line">
+                  <td className="pl-4">
+                    <b>{i.tglTransaksi}</b>
+                    <small className="block text-[10px] text-ink-3">
+                      {i.idTransaksi}
+                    </small>
+                  </td>
+                  <td>{i.kategori}</td>
+                  <td>
+                    {i.jenisTransaksi.startsWith("Pengeluaran") ? (
+                      <span className="text-red-500">- {money(i.nominal)}</span>
+                    ) : (
+                      <span className="text-emerald-500">
+                        + {money(i.nominal)}
+                      </span>
+                    )}
+                    <small className="block text-[10px] text-ink-3">
+                      {i.asuransi}
+                    </small>
+                  </td>
+                  <td>{i.jenisTransaksi}</td>
+                </tr>
+              ))}
+              {!items.length && (
+                <tr>
+                  <td colSpan={7} className="h-24 text-center text-ink-3">
+                    Tidak ada layanan yang cocok.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}
