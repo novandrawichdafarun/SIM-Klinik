@@ -1,8 +1,17 @@
+"use server";
+import { redirect } from "next/navigation";
 import { requirePermission } from "@/libs/authz";
-import { getKeuanganListService } from "@/services/keuangan.service";
+import { setFlash } from "@/libs/flash";
+import { keuanganSchema } from "@/schemas/keuangan.schema";
+import {
+  createKeuanganService,
+  getKeuanganListService,
+  updateKeuanganService,
+} from "@/services/keuangan.service";
 import { ActionResponse } from "@/types/action";
 import { Keuangan } from "@/types/keuangan";
 import { handleActionError } from "@/utils/error";
+import { validateFormData } from "@/utils/validation";
 
 export async function getKeuanganListAction(p: {
   q?: string;
@@ -14,4 +23,31 @@ export async function getKeuanganListAction(p: {
   } catch (e) {
     return handleActionError(e, "Gagal mengambil data keuangan.");
   }
+}
+
+export async function saveKeuanganAction(
+  id: number | null,
+  _prev: ActionResponse | null,
+  fd: FormData,
+): Promise<ActionResponse> {
+  try {
+    await requirePermission("arus_kas", id ? "ubah" : "tambah");
+    const { data, error } = validateFormData(fd, keuanganSchema);
+    if (error || !data)
+      return { success: false, error: error || "Validasi gagal." };
+
+    const r =
+      id === null
+        ? await createKeuanganService(data)
+        : await updateKeuanganService(id, data);
+    if (!r.success) return r;
+  } catch (e) {
+    return handleActionError(e, "Gagal menyimpan data keuangan.");
+  }
+  await setFlash(
+    id === null
+      ? "Data keuangan berhasil ditambahkan."
+      : "Data keuangan berhasil diperbarui.",
+  );
+  redirect("/keuangan");
 }

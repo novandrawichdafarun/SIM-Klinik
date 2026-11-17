@@ -227,6 +227,7 @@
     "serviceReports": "Service Reports",
     "loadingReports": "Loading reports...",
     "finance": "Finance",
+    "addFinance": "Add Finance",
     "loadingFinance": "Loading financial data...",
     "settings": "Settings",
     "accessRightsPage": "Employee Access Rights",
@@ -526,6 +527,7 @@
     "deleted": "Service {name} was deleted successfully."
   },
   "Finance": {
+    "add": "Add",
     "all": "All",
     "search": "Search finance or finance code",
     "income": "Income",
@@ -534,6 +536,8 @@
     "category": "Category",
     "amount": "Amount",
     "transactionType": "Transaction Type",
+    "date": "Date",
+    "description": "Description",
     "noMatch": "No matching transactions."
   },
   "Report": {

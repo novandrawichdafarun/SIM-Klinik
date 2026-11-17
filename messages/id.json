@@ -227,6 +227,7 @@
     "serviceReports": "Laporan Layanan",
     "loadingReports": "Memuat laporan...",
     "finance": "Keuangan",
+    "addFinance": "Tambah Keuangan",
     "loadingFinance": "Memuat data keuangan...",
     "settings": "Pengaturan",
     "accessRightsPage": "Hak Akses Karyawan",
@@ -526,6 +527,7 @@
     "deleted": "Layanan {name} berhasil dihapus."
   },
   "Finance": {
+    "add": "Tambah",
     "all": "Semua",
     "search": "Cari Keuangan atau kode keuangan",
     "income": "Pemasukan",
@@ -534,6 +536,8 @@
     "category": "Kategori",
     "amount": "Nominal",
     "transactionType": "Jenis Transaksi",
+    "date": "Tanggal",
+    "description": "Keterangan",
     "noMatch": "Tidak ada transaksi yang cocok."
   },
   "Report": {

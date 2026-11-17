@@ -202,7 +202,13 @@ function useAksesMenu(): AksesMenu | null {
   return cacheAkses.get(userId) ?? null;
 }
 
-function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
+function NavList({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string | null;
+  onNavigate?: () => void;
+}) {
   const tReimburse = useTranslations("Reimburse");
   const akses = useAksesMenu();
   const t = useTranslations("Navigation");
@@ -212,8 +218,7 @@ function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate
       ...g,
       links: g.links.filter(
         (l) =>
-          boleh(l.akses, akses) &&
-          !(l.nonSuperAdmin && akses?.isSuperAdmin),
+          boleh(l.akses, akses) && !(l.nonSuperAdmin && akses?.isSuperAdmin),
       ),
     }))
     .filter((g) => g.links.length > 0);
@@ -278,11 +283,13 @@ export default function Sidebar({
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-55 border-r border-line bg-surface lg:block print:hidden">
-        <div className="flex h-16.5 items-center border-b border-line px-4">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-55 flex-col overflow-hidden border-r border-line bg-surface lg:flex print:hidden">
+        <div className="flex h-16.5 shrink-0 items-center border-b border-line px-4">
           <Brand />
         </div>
-        <Navigation />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <Navigation />
+        </div>
       </aside>
 
       {menuOpen && (
@@ -292,14 +299,16 @@ export default function Sidebar({
             className="absolute inset-0 size-full bg-black/30"
             onClick={onClose}
           />
-          <aside className="relative h-full w-65 bg-surface p-4">
-            <div className="flex items-center justify-between border-b pb-4">
+          <aside className="relative flex h-full w-65 flex-col overflow-hidden bg-surface p-4">
+            <div className="flex shrink-0 items-center justify-between border-b pb-4">
               <Brand />
               <button aria-label={t("closeMenu")} onClick={onClose}>
                 <X size={20} />
               </button>
             </div>
-            <Navigation onNavigate={onClose} />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <Navigation onNavigate={onClose} />
+            </div>
           </aside>
         </div>
       )}

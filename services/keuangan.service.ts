@@ -1,4 +1,4 @@
-import { RowDataPacket } from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { getMySQLPool } from "@/database/mysql-client";
 import type { ActionResponse } from "@/types/action";
 import type { Keuangan } from "@/types/keuangan";
@@ -45,6 +45,7 @@ export async function getKeuanganListService(
         nominal,
         DATE_FORMAT(tglTransaksi, '%Y-%m-%d') AS tglTransaksi,
         asuransi,
+        deskripsi,
         created_at,
         updated_at
       FROM keuangan
@@ -63,6 +64,7 @@ export async function getKeuanganListService(
         nominal: Number(row.nominal),
         tglTransaksi: String(row.tglTransaksi),
         asuransi: String(row.asuransi),
+        deskripsi: String(row.deskripsi),
         created_at: String(row.created_at),
         updated_at: String(row.updated_at),
       })),
@@ -86,6 +88,7 @@ export async function getKeuanganByIdService(
         nominal,
         DATE_FORMAT(tglTransaksi, '%Y-%m-%d') AS tglTransaksi,
         asuransi,
+        deskripsi,
         created_at,
         updated_at
       FROM keuangan
@@ -110,11 +113,77 @@ export async function getKeuanganByIdService(
         nominal: Number(row.nominal),
         tglTransaksi: String(row.tglTransaksi),
         asuransi: String(row.asuransi),
+        deskripsi: String(row.deskripsi),
         created_at: String(row.created_at),
         updated_at: String(row.updated_at),
       },
     };
   } catch (error) {
     return handleServiceError(error, "Gagal mengambil data keuangan.");
+  }
+}
+
+export async function createKeuanganService(
+  data: Omit<Keuangan, "idTransaksi" | "created_at" | "updated_at">,
+): Promise<ActionResponse<{ idTransaksi: number }>> {
+  try {
+    const pool = getMySQLPool();
+    const [result] = await pool.execute<ResultSetHeader>(
+      `INSERT INTO keuangan
+        (jenisTransaksi, kategori, nominal, tglTransaksi, asuransi, deskripsi)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        data.jenisTransaksi,
+        data.kategori,
+        data.nominal,
+        data.tglTransaksi,
+        data.asuransi,
+        data.deskripsi,
+      ],
+    );
+
+    return {
+      success: true,
+      data: { idTransaksi: result.insertId },
+      message: "Data keuangan berhasil ditambahkan.",
+    };
+  } catch (error) {
+    return handleServiceError(error, "Gagal menambahkan data keuangan.");
+  }
+}
+
+export async function updateKeuanganService(
+  idTransaksi: number,
+  data: Omit<Keuangan, "idTransaksi" | "created_at" | "updated_at">,
+): Promise<ActionResponse<{ idTransaksi: number }>> {
+  try {
+    const pool = getMySQLPool();
+    await pool.execute<ResultSetHeader>(
+      `UPDATE keuangan
+        SET jenisTransaksi = ?,
+          kategori = ?,
+          nominal = ?,
+          tglTransaksi = ?,
+          asuransi = ?,
+          deskripsi = ?
+        WHERE idTransaksi = ?`,
+      [
+        data.jenisTransaksi,
+        data.kategori,
+        data.nominal,
+        data.tglTransaksi,
+        data.asuransi,
+        data.deskripsi,
+        idTransaksi,
+      ],
+    );
+
+    return {
+      success: true,
+      data: { idTransaksi },
+      message: "Data keuangan berhasil diperbarui.",
+    };
+  } catch (error) {
+    return handleServiceError(error, "Gagal memperbarui data keuangan.");
   }
 }

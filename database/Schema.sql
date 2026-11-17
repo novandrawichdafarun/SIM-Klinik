@@ -3,6 +3,7 @@ SET SQL_MODE = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTIT
 
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `reimburse`;
 DROP TABLE IF EXISTS `klaim_jasa_detail`;
 DROP TABLE IF EXISTS `klaim_jasa`;
 DROP TABLE IF EXISTS `tarif_jasa`;
@@ -79,10 +80,11 @@ CREATE TABLE `poli` (
 CREATE TABLE `keuangan` (
   `idTransaksi` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `jenisTransaksi` VARCHAR(100) NOT NULL COMMENT 'pemasukan / pengeluaran',
-  `kategori` VARCHAR(50) NOT NULL,
+  `kategori` VARCHAR(50) NOT NULL COMMENT 'Pemeriksaan / Tindakan / Pembelian Obat / Gaji Karyawan / dll',
   `nominal` DECIMAL(15,2) NOT NULL,
   `tglTransaksi` DATE NOT NULL,
-  `asuransi` VARCHAR(100) NOT NULL DEFAULT 'Umum' COMMENT 'Umum / BPJS Kesehatan (JKN)',
+  `asuransi` VARCHAR(100) NULL COMMENT 'Umum / BPJS Kesehatan (JKN)',
+  `deskripsi` VARCHAR(255) NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`idTransaksi`),
@@ -490,4 +492,34 @@ CREATE TABLE `klaim_jasa_detail` (
     FOREIGN KEY (`idKlaim`) REFERENCES `klaim_jasa` (`idKlaim`) ON DELETE CASCADE,
   CONSTRAINT `fk_klaim_jasa_detail_tindakan`
     FOREIGN KEY (`idKunjunganLayanan`) REFERENCES `kunjungan_layanan` (`idKunjunganLayanan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `reimburse` (
+  `idReimburse` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `idKaryawan` INT UNSIGNED NOT NULL,
+  `tglPengajuan` DATE NOT NULL,
+  `kategori` VARCHAR(50) NOT NULL,
+  `nominal` DECIMAL(15,2) NOT NULL,
+  `keterangan` TEXT NULL,
+  `buktiPath` VARCHAR(255) NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'diajukan',
+  `alasanTolak` VARCHAR(255) NULL,
+  `diverifikasiOleh` CHAR(36) NULL,
+  `tglVerifikasi` DATETIME NULL,
+  `idKeuangan` BIGINT UNSIGNED NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`idReimburse`),
+  KEY `idx_reimburse_status` (`status`),
+  KEY `idx_reimburse_karyawan` (`idKaryawan`),
+  CONSTRAINT `fk_reimburse_karyawan`
+    FOREIGN KEY (`idKaryawan`) REFERENCES `karyawan` (`idKaryawan`),
+  CONSTRAINT `fk_reimburse_verifikator`
+    FOREIGN KEY (`diverifikasiOleh`) REFERENCES `users` (`id_user`),
+  CONSTRAINT `fk_reimburse_keuangan`
+    FOREIGN KEY (`idKeuangan`) REFERENCES `keuangan` (`idTransaksi`),
+  CONSTRAINT `chk_reimburse_status`
+    CHECK (`status` IN ('diajukan', 'disetujui', 'ditolak')),
+  CONSTRAINT `chk_reimburse_nominal`
+    CHECK (`nominal` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -5,6 +5,7 @@ export type Keuangan = {
   nominal: number;
   tglTransaksi: string;
   asuransi: string;
+  deskripsi: string;
   created_at: string;
   updated_at: string;
 };
