@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import {
   ClipboardList,
   FileBarChart,
@@ -31,7 +32,14 @@ import { getAksesMenuAction, type AksesMenu } from "@/actions/menu";
  * Menyembunyikan menu hanya untuk tampilan; pengamanan tetap di proxy.ts & server action.
  */
 type Aturan = "semua" | "superAdmin" | (keyof AksesMenu["lihat"])[];
-type NavLink = { name: string; href: string; icon: LucideIcon; akses: Aturan };
+type NavLink = {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  akses: Aturan;
+  nameKey?: "myMenu";
+  nonSuperAdmin?: boolean;
+};
 type NavGroup = { label: string; links: NavLink[] };
 
 const navGroups: NavGroup[] = [
@@ -136,11 +144,14 @@ const navGroups: NavGroup[] = [
         icon: ReceiptText,
         akses: ["invoice_digital"],
       },
+      { name: "Verifikasi Reimburse", href: "/verifikasi-reimburse", icon: Wallet, akses: "superAdmin" },
       {
-        name: "Verifikasi Reimburse",
-        href: "#",
+        name: "Reimburse",
+        nameKey: "myMenu",
+        href: "/reimburse",
         icon: Wallet,
         akses: ["reimburse"],
+        nonSuperAdmin: true,
       },
     ],
   },
@@ -186,17 +197,19 @@ function useAksesMenu(): AksesMenu | null {
   return cacheAkses.get(userId) ?? null;
 }
 
-function NavList({
-  pathname,
-  onNavigate,
-}: {
-  pathname: string | null;
-  onNavigate?: () => void;
-}) {
+function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
+  const t = useTranslations("Reimburse");
   const akses = useAksesMenu();
   // Grup tanpa menu yang boleh dibuka ikut disembunyikan
   const groups = navGroups
-    .map((g) => ({ ...g, links: g.links.filter((l) => boleh(l.akses, akses)) }))
+    .map((g) => ({
+      ...g,
+      links: g.links.filter(
+        (l) =>
+          boleh(l.akses, akses) &&
+          !(l.nonSuperAdmin && akses?.isSuperAdmin),
+      ),
+    }))
     .filter((g) => g.links.length > 0);
 
   return (
@@ -206,7 +219,7 @@ function NavList({
           <p className="px-4 pb-1.5 text-[10px] font-bold tracking-wide text-ink-3">
             {group.label}
           </p>
-          {group.links.map(({ name, href, icon: Icon }) => {
+          {group.links.map(({ name, nameKey, href, icon: Icon }) => {
             const active =
               pathname !== null &&
               href !== "#" &&
@@ -225,7 +238,7 @@ function NavList({
                 }`}
               >
                 <Icon aria-hidden="true" size={14} strokeWidth={1.8} />
-                {name}
+                {nameKey ? t(nameKey) : name}
               </Link>
             );
           })}
