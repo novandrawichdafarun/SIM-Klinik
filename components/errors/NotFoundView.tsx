@@ -3,13 +3,15 @@ import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { Compass, ArrowLeft, MapPinOff } from "lucide-react";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 
 export default async function NotFoundView() {
   await connection(); // Ensure the database connection is established
   const session = await getServerSession(authOptions);
+  const t = await getTranslations("Errors");
 
   const targetUrl = session ? "/dashboard" : "/";
-  const buttonText = session ? "Kembali ke Beranda" : "Kembali ke Login";
+  const buttonText = session ? t("backToHome") : t("backToLogin");
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-b from-accent-soft via-surface to-background px-6 py-16">
@@ -26,11 +28,10 @@ export default async function NotFoundView() {
           404
         </p>
         <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
-          Halaman tidak ditemukan
+          {t("notFoundTitle")}
         </h1>
         <p className="mx-auto mt-3 max-w-sm text-sm text-ink-3 sm:text-base">
-          Maaf, halaman yang Anda cari mungkin telah dihapus, diubah namanya,
-          atau memang tidak pernah ada.
+          {t("notFoundDescription")}
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -45,7 +46,7 @@ export default async function NotFoundView() {
 
         <p className="mt-8 inline-flex items-center gap-1.5 text-xs text-ink-faint">
           <MapPinOff className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Kode kesalahan: 404 Not Found
+          {t("errorCode", { code: "404 Not Found" })}
         </p>
       </div>
     </main>

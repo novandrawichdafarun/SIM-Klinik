@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { setLocale } from "@/actions/locale";
 import { locales, type Locale } from "@/i18n/config";
@@ -14,6 +14,7 @@ const languages: Record<Locale, { name: string; code: string }> = {
 
 export default function LanguageSwitcher() {
   const locale = useLocale() as Locale;
+  const t = useTranslations("Common");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -54,7 +55,7 @@ export default function LanguageSwitcher() {
         disabled={pending}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Ganti bahasa / Change language"
+        aria-label={t("language")}
         className="inline-flex h-8 items-center gap-2 rounded-lg border border-line text-ink-2 px-3 text-sm font-medium transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-60"
       >
         <Globe className="h-4 w-4" />

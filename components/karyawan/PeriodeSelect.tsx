@@ -3,17 +3,19 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { CalendarDays, ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const OPTIONS = [
-  { value: 3, label: "3 bulan terakhir" },
-  { value: 6, label: "6 bulan terakhir" },
-  { value: 12, label: "12 bulan terakhir" },
-];
+  { value: 3, key: "threeMonths" },
+  { value: 6, key: "sixMonths" },
+  { value: 12, key: "twelveMonths" },
+] as const;
 
 export default function PeriodeSelect({ value }: { value: number }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("Employee");
 
   return (
     <label
@@ -22,7 +24,7 @@ export default function PeriodeSelect({ value }: { value: number }) {
       }`}
     >
       <CalendarDays aria-hidden="true" size={16} className="text-ink-2" />
-      <span className="sr-only">Periode statistik</span>
+      <span className="sr-only">{t("periodStats")}</span>
       <select
         value={value}
         onChange={(e) =>
@@ -34,7 +36,7 @@ export default function PeriodeSelect({ value }: { value: number }) {
       >
         {OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.key)}
           </option>
         ))}
       </select>

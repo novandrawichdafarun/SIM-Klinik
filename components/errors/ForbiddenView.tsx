@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ShieldAlert, ArrowLeft, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function ForbiddenView() {
+  const t = useTranslations("Errors");
+
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-b from-danger-soft via-surface to-background px-6 py-16">
       {/* Ornamen dekoratif */}
@@ -17,11 +20,10 @@ export default function ForbiddenView() {
           403
         </p>
         <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
-          Akses ditolak
+          {t("accessDeniedTitle")}
         </h1>
         <p className="mx-auto mt-3 max-w-sm text-sm text-ink-3 sm:text-base">
-          Maaf, Anda tidak memiliki otoritas atau izin yang cukup untuk
-          mengakses halaman ini.
+          {t("accessDeniedDescription")}
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -30,13 +32,13 @@ export default function ForbiddenView() {
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-            Kembali ke Beranda
+            {t("backToHome")}
           </Link>
         </div>
 
         <p className="mt-8 inline-flex items-center gap-1.5 text-xs text-ink-faint">
           <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
-          Kode kesalahan: 403 Forbidden
+          {t("errorCode", { code: "403 Forbidden" })}
         </p>
       </div>
     </main>

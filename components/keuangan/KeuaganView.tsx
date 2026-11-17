@@ -3,6 +3,7 @@ import { Keuangan } from "@/types/keuangan";
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 
 const money = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
@@ -15,6 +16,7 @@ export default function KeuanganView({
   q: string;
   jenisTransaksi: "Semua" | "Pemasukan" | "Pengeluaran";
 }) {
+  const t = useTranslations("Finance");
   const router = useRouter();
   const [query, setQuery] = useState(q);
   const [pending, start] = useTransition();
@@ -34,24 +36,24 @@ export default function KeuanganView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder="Cari Keuangan atau kode keuangan"
+            placeholder={t("search")}
             className="w-full bg-transparent text-xs outline-none"
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          {["Semua", "Pemasukan", "Pengeluaran"].map((v) => (
+          {[{ value: "Semua", label: t("all") }, { value: "Pemasukan", label: t("income") }, { value: "Pengeluaran", label: t("expense") }].map(({ value, label }) => (
             <button
-              key={v}
+              key={value}
               onClick={() =>
-                router.push(`/keuangan?jenisTransaksi=${encodeURIComponent(v)}`)
+                router.push(`/keuangan?jenisTransaksi=${encodeURIComponent(value)}`)
               }
               className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
-                jenisTransaksi === v && !(v === "Semua" && query)
+                jenisTransaksi === value && !(value === "Semua" && query)
                   ? "border-emerald-400 bg-accent-soft text-accent-ink"
                   : "border-line"
               }`}
             >
-              {v}
+              {label}
             </button>
           ))}
         </div>
@@ -67,10 +69,10 @@ export default function KeuanganView({
           <table className="w-full min-w-190 border-collapse text-xs text-left">
             <thead className="bg-surface-muted text-[9px] font-bold uppercase text-ink-2">
               <tr className="h-9">
-                <th className="pl-4">Transaksi</th>
-                <th>Kategori</th>
-                <th>Nominal</th>
-                <th>Jenis Transaksi</th>
+                <th className="pl-4">{t("transaction")}</th>
+                <th>{t("category")}</th>
+                <th>{t("amount")}</th>
+                <th>{t("transactionType")}</th>
               </tr>
             </thead>
             <tbody>
@@ -101,7 +103,7 @@ export default function KeuanganView({
               {!items.length && (
                 <tr>
                   <td colSpan={7} className="h-24 text-center text-ink-3">
-                    Tidak ada layanan yang cocok.
+                    {t("noMatch")}
                   </td>
                 </tr>
               )}

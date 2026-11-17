@@ -16,7 +16,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "ERM-KLINIK PRATAMA",
-  description: "Sistem Informasi Klinik Pratama",
+  description: "Pratama Clinic Information System",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

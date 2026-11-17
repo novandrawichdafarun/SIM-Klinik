@@ -2,16 +2,18 @@ import { getInvoicePublikAction } from "@/actions/invoice";
 import ErrorBox from "../ui/ErrorBox";
 import InvoiceKertas from "./InvoiceKertas";
 import { Link, Star } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 export default async function InvoicePasienContent({
   params,
 }: Pick<PageProps<"/invoice-pasien/[token]">, "params">) {
   const { token } = await params;
+  const t = await getTranslations("Invoice");
   const res = await getInvoicePublikAction(token);
   if (!res.success || !res.data) {
     return (
       <ErrorBox
-        message={res.success ? "Invoice tidak ditemukan." : res.error}
+        message={res.success ? t("invoiceNotFound") : res.error}
       />
     );
   }
@@ -23,13 +25,13 @@ export default async function InvoicePasienContent({
         <div>
           <p className="font-semibold">
             {i.rating
-              ? "Terima kasih atas penilaian Anda!"
-              : "Bagaimana pelayanan kami?"}
+              ? t("thanksForRating")
+              : t("howWasService")}
           </p>
           <p className="text-sm text-ink-3">
             {i.rating
-              ? "Penilaian Anda membantu kami meningkatkan pelayanan."
-              : "Beri rating untuk dokter, perawat, dan klinik. Hanya butuh 1 menit."}
+              ? t("ratingHelps")
+              : t("ratingPrompt")}
           </p>
         </div>
         {!i.rating && (
@@ -37,7 +39,7 @@ export default async function InvoicePasienContent({
             href={`/rating/${token}`}
             className="flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600"
           >
-            <Star aria-hidden="true" size={16} /> Beri Rating
+            <Star aria-hidden="true" size={16} /> {t("giveRating")}
           </Link>
         )}
       </section>

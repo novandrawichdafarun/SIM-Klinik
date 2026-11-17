@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { CircleHelp, TriangleAlert, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ambilKonfirmasi, langgananKonfirmasi, type KonfirmasiAktif } from "./konfirmasi";
 
 const GAYA = {
@@ -23,6 +24,7 @@ const GAYA = {
 } as const;
 
 function Dialog({ k }: { k: KonfirmasiAktif }) {
+  const t = useTranslations("Feedback");
   const g = GAYA[k.tipe ?? "biasa"];
   const Ikon = g.ikon;
   const batalRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +90,7 @@ function Dialog({ k }: { k: KonfirmasiAktif }) {
             onClick={() => k.jawab(false)}
             className="h-10 rounded-lg border border-line bg-surface px-5 text-sm font-semibold hover:bg-surface-hover"
           >
-            {k.teksTidak ?? "Batal"}
+            {k.teksTidak ?? t("confirmCancel")}
           </button>
           <button
             ref={yaRef}
@@ -96,7 +98,7 @@ function Dialog({ k }: { k: KonfirmasiAktif }) {
             onClick={() => k.jawab(true)}
             className={`h-10 rounded-lg px-5 text-sm font-semibold shadow-sm ${g.tombol}`}
           >
-            {k.teksYa ?? "Ya, lanjutkan"}
+            {k.teksYa ?? t("confirmContinue")}
           </button>
         </div>
       </div>

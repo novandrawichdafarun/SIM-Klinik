@@ -2,27 +2,25 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ambilToast, langgananToast, tutupToast, type ToastItem, type ToastTipe } from "./toast";
 
 const GAYA: Record<
   ToastTipe,
-  { judul: string; ikon: typeof CircleCheck; warna: string; latarIkon: string }
+  { ikon: typeof CircleCheck; warna: string; latarIkon: string }
 > = {
   success: {
-    judul: "Berhasil",
     ikon: CircleCheck,
     warna: "var(--primary)",
     latarIkon: "var(--success)",
   },
-  error: { judul: "Gagal", ikon: CircleAlert, warna: "var(--danger)", latarIkon: "var(--danger)" },
+  error: { ikon: CircleAlert, warna: "var(--danger)", latarIkon: "var(--danger)" },
   warning: {
-    judul: "Perhatian",
     ikon: TriangleAlert,
     warna: "var(--warning)",
     latarIkon: "var(--warning)",
   },
   info: {
-    judul: "Informasi",
     ikon: Info,
     warna: "var(--secondary)",
     latarIkon: "var(--secondary)",
@@ -31,35 +29,36 @@ const GAYA: Record<
 
 const kosong: ToastItem[] = [];
 
-function KartuToast({ t }: { t: ToastItem }) {
-  const g = GAYA[t.tipe];
+function KartuToast({ item }: { item: ToastItem }) {
+  const translate = useTranslations("Feedback");
+  const g = GAYA[item.tipe];
   const Ikon = g.ikon;
   const [jeda, setJeda] = useState(false);
   const [keluar, setKeluar] = useState(false);
-  const sisa = useRef(t.durasi ?? 0);
+  const sisa = useRef(item.durasi ?? 0);
   const mulai = useRef(0);
 
   // Hitung mundur; berhenti saat kursor di atas toast / toast difokus
   useEffect(() => {
-    if (t.durasi === null || jeda) return;
+    if (item.durasi === null || jeda) return;
     mulai.current = Date.now();
     const timer = setTimeout(() => setKeluar(true), sisa.current);
     return () => {
       clearTimeout(timer);
       sisa.current -= Date.now() - mulai.current;
     };
-  }, [jeda, t.durasi]);
+  }, [jeda, item.durasi]);
 
   // Animasi keluar singkat sebelum dihapus
   useEffect(() => {
     if (!keluar) return;
-    const timer = setTimeout(() => tutupToast(t.id), 180);
+    const timer = setTimeout(() => tutupToast(item.id), 180);
     return () => clearTimeout(timer);
-  }, [keluar, t.id]);
+  }, [keluar, item.id]);
 
   return (
     <li
-      role={t.tipe === "error" ? "alert" : "status"}
+      role={item.tipe === "error" ? "alert" : "status"}
       onMouseEnter={() => setJeda(true)}
       onMouseLeave={() => setJeda(false)}
       onFocus={() => setJeda(true)}
@@ -76,24 +75,24 @@ function KartuToast({ t }: { t: ToastItem }) {
         <Ikon aria-hidden="true" size={17} strokeWidth={2.4} />
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
-        <p className="text-sm font-bold">{t.judul ?? g.judul}</p>
-        <p className="mt-0.5 text-sm break-words text-ink-2">{t.pesan}</p>
+        <p className="text-sm font-bold">{item.judul ?? translate(item.tipe)}</p>
+        <p className="mt-0.5 text-sm break-words text-ink-2">{item.pesan}</p>
       </div>
       <button
         type="button"
         onClick={() => setKeluar(true)}
-        aria-label="Tutup notifikasi"
+        aria-label={translate("closeNotification")}
         className="absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-md text-ink-3 hover:bg-surface-hover hover:text-ink"
       >
         <X aria-hidden="true" size={15} />
       </button>
-      {t.durasi !== null && (
+      {item.durasi !== null && (
         <span
           aria-hidden="true"
           className="absolute bottom-0 left-0 h-0.75 animate-toast-progres"
           style={{
             background: g.warna,
-            animationDuration: `${t.durasi}ms`,
+            animationDuration: `${item.durasi}ms`,
             animationPlayState: jeda ? "paused" : "running",
           }}
         />
@@ -104,14 +103,15 @@ function KartuToast({ t }: { t: ToastItem }) {
 
 /** Tumpukan toast: kanan atas di desktop, atas-tengah di ponsel. Dipasang sekali di root layout. */
 export default function Toaster() {
+  const t = useTranslations("Feedback");
   const daftar = useSyncExternalStore(langgananToast, ambilToast, () => kosong);
   return (
     <ol
-      aria-label="Notifikasi"
+      aria-label={t("notifications")}
       className="pointer-events-none fixed inset-x-0 top-3 z-[100] mx-auto flex w-[calc(100%-1.5rem)] max-w-sm flex-col gap-2.5 sm:inset-x-auto sm:top-5 sm:right-5 sm:mx-0 sm:w-96"
     >
-      {daftar.map((t) => (
-        <KartuToast key={t.id} t={t} />
+      {daftar.map((item) => (
+        <KartuToast key={item.id} item={item} />
       ))}
     </ol>
   );

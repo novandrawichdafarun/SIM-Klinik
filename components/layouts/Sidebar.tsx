@@ -44,10 +44,10 @@ type NavGroup = { label: string; links: NavLink[] };
 
 const navGroups: NavGroup[] = [
   {
-    label: "MENU",
+    label: "menu",
     links: [
       {
-        name: "Dashboard Utama",
+        name: "dashboard",
         href: "/dashboard",
         icon: LayoutDashboard,
         akses: "semua",
@@ -55,10 +55,10 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "PASIEN",
+    label: "patients",
     links: [
       {
-        name: "Rekap Data Pasien",
+        name: "patientRecords",
         href: "/rekap-pasien",
         icon: IdCard,
         akses: ["rekap_pasien", "input_pasien"],
@@ -67,16 +67,16 @@ const navGroups: NavGroup[] = [
   },
   {
     // Data pribadi karyawan (termasuk Pimpinan Klinik yang juga menangani pasien)
-    label: "SAYA",
+    label: "myWork",
     links: [
       {
-        name: "Kinerja Saya",
+        name: "myPerformance",
         href: "/kinerja-saya",
         icon: Star,
         akses: "semua",
       },
       {
-        name: "Jasa Pelayanan Saya",
+        name: "myServiceFees",
         href: "/jasa-pelayanan",
         icon: Wallet,
         akses: "semua",
@@ -84,22 +84,22 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "SDM",
+    label: "hr",
     links: [
       {
-        name: "Kelola Karyawan",
+        name: "employees",
         href: "/karyawan",
         icon: UsersRound,
         akses: "superAdmin",
       },
       {
-        name: "Kelola Akun",
+        name: "accounts",
         href: "/akun",
         icon: KeyRound,
         akses: "superAdmin",
       },
       {
-        name: "Hak Akses",
+        name: "accessRights",
         href: "/hak-akses",
         icon: Shield,
         akses: "superAdmin",
@@ -107,22 +107,22 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "LAYANAN",
+    label: "services",
     links: [
       {
-        name: "Tarif Jasa Pelayanan",
+        name: "serviceRates",
         href: "/tarif-jasa",
         icon: HandCoins,
         akses: "superAdmin",
       },
       {
-        name: "Katalog Layanan",
+        name: "serviceCatalog",
         href: "/katalog-layanan",
         icon: ClipboardList,
         akses: ["katalog_layanan"],
       },
       {
-        name: "Laporan Layanan",
+        name: "serviceReports",
         href: "/laporan-layanan",
         icon: FileBarChart,
         akses: "superAdmin",
@@ -130,21 +130,26 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "KEUANGAN",
+    label: "finance",
     links: [
       {
-        name: "Keuangan",
+        name: "financePage",
         href: "/keuangan",
         icon: FileText,
         akses: ["arus_kas"],
       },
       {
-        name: "Invoice Digital",
+        name: "digitalInvoice",
         href: "/invoice-digital",
         icon: ReceiptText,
         akses: ["invoice_digital"],
       },
-      { name: "Verifikasi Reimburse", href: "/verifikasi-reimburse", icon: Wallet, akses: "superAdmin" },
+      {
+        name: "reimbursements",
+        href: "/verifikasi-reimburse",
+        icon: Wallet,
+        akses: "superAdmin",
+      },
       {
         name: "Reimburse",
         nameKey: "myMenu",
@@ -198,8 +203,9 @@ function useAksesMenu(): AksesMenu | null {
 }
 
 function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
-  const t = useTranslations("Reimburse");
+  const tReimburse = useTranslations("Reimburse");
   const akses = useAksesMenu();
+  const t = useTranslations("Navigation");
   // Grup tanpa menu yang boleh dibuka ikut disembunyikan
   const groups = navGroups
     .map((g) => ({
@@ -213,11 +219,11 @@ function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate
     .filter((g) => g.links.length > 0);
 
   return (
-    <nav className="py-2" aria-label="Menu utama">
+    <nav className="py-2" aria-label={t("mainMenu")}>
       {groups.map((group) => (
         <section className="mt-3" key={group.label}>
           <p className="px-4 pb-1.5 text-[10px] font-bold tracking-wide text-ink-3">
-            {group.label}
+            {t(group.label)}
           </p>
           {group.links.map(({ name, nameKey, href, icon: Icon }) => {
             const active =
@@ -238,7 +244,7 @@ function NavList({ pathname, onNavigate }: { pathname: string | null; onNavigate
                 }`}
               >
                 <Icon aria-hidden="true" size={14} strokeWidth={1.8} />
-                {nameKey ? t(nameKey) : name}
+                {nameKey ? tReimburse(nameKey) : t(name)}
               </Link>
             );
           })}
@@ -268,6 +274,8 @@ export default function Sidebar({
   menuOpen: boolean;
   onClose: () => void;
 }) {
+  const t = useTranslations("Navigation");
+
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-55 border-r border-line bg-surface lg:block print:hidden">
@@ -280,14 +288,14 @@ export default function Sidebar({
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
-            aria-label="Tutup menu"
+            aria-label={t("closeMenu")}
             className="absolute inset-0 size-full bg-black/30"
             onClick={onClose}
           />
           <aside className="relative h-full w-65 bg-surface p-4">
             <div className="flex items-center justify-between border-b pb-4">
               <Brand />
-              <button aria-label="Tutup menu" onClick={onClose}>
+              <button aria-label={t("closeMenu")} onClick={onClose}>
                 <X size={20} />
               </button>
             </div>

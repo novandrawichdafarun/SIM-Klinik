@@ -9,6 +9,7 @@ import type { ActionResponse } from "@/types/action";
 import type { PetugasOption, PoliOption } from "@/types/rekap-pasien";
 import { maskNik } from "@/utils/format";
 import { Field, FormCard, inputCls } from "./FormBits";
+import { useTranslations } from "next-intl";
 
 interface PasienOption {
   idPasien: number;
@@ -32,6 +33,7 @@ function PasienPicker({
   onChange: (id: string) => void;
   invalid: boolean;
 }) {
+  const t = useTranslations("Patient");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [aktif, setAktif] = useState(0);
@@ -72,7 +74,7 @@ function PasienPicker({
           onClick={() => onChange("")}
           className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-sm font-semibold hover:bg-surface-hover"
         >
-          <X aria-hidden="true" size={15} /> Ganti
+          <X aria-hidden="true" size={15} /> {t("change")}
         </button>
       </div>
     );
@@ -114,7 +116,7 @@ function PasienPicker({
             if (hasil[aktif]) pilih(hasil[aktif]);
           } else if (e.key === "Escape") setOpen(false);
         }}
-        placeholder="Ketik nama, No. RM, atau NIK pasien"
+        placeholder={t("searchPatient")}
         className={`${inputCls} pl-9 ${invalid ? "border-red-500" : ""}`}
       />
       {open && (
@@ -144,13 +146,13 @@ function PasienPicker({
           ))}
           {hasil.length === 0 && (
             <li className="px-3 py-3 text-sm text-ink-3">
-              Pasien tidak ditemukan.{" "}
+              {t("patientNotFound")} {" "}
               <Link
                 href="/rekap-pasien/pasien/tambah"
                 onMouseDown={(e) => e.preventDefault()}
                 className="font-semibold text-accent-ink hover:underline"
               >
-                Tambah pasien baru →
+                {t("addNewPatient")}
               </Link>
             </li>
           )}
@@ -175,6 +177,7 @@ export default function KunjunganForm({
   defaultPasien?: number;
   defaultTanggal: string;
 }) {
+  const t = useTranslations("Patient");
   const [belumPilih, setBelumPilih] = useState(false);
   const [idPasien, setIdPasien] = useState(defaultPasien ? String(defaultPasien) : "");
   const [idPoli, setIdPoli] = useState(poli.length === 1 ? String(poli[0].idPoli) : "");
@@ -213,19 +216,19 @@ export default function KunjunganForm({
       }}
       className="space-y-5"
     >
-      <FormCard title="Pasien">
+      <FormCard title={t("patient")}>
         {pasien.length === 0 ? (
           <p className="text-sm text-ink-3">
-            Belum ada data pasien.{" "}
+            {t("empty")} {" "}
             <Link
               href="/rekap-pasien/pasien/tambah"
               className="font-semibold text-accent-ink hover:underline"
             >
-              Tambah pasien dulu →
+              {t("addNewPatient")}
             </Link>
           </p>
         ) : (
-          <Field label="Pasien" htmlFor="cariPasien" required>
+          <Field label={t("patient")} htmlFor="cariPasien" required>
             <PasienPicker
               pasien={pasien}
               idPasien={idPasien}
@@ -236,15 +239,15 @@ export default function KunjunganForm({
               }}
             />
             {belumPilih && (
-              <p className="mt-1 text-xs text-red-600">Pilih pasien terlebih dahulu.</p>
+              <p className="mt-1 text-xs text-red-600">{t("selectPatientFirst")}</p>
             )}
           </Field>
         )}
       </FormCard>
 
-      <FormCard title="Jadwal & Tujuan">
+      <FormCard title={t("schedulePurpose")}>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Tanggal kunjungan" htmlFor="tglKunjungan" required>
+          <Field label={t("visitDateLabel")} htmlFor="tglKunjungan" required>
             <input
               id="tglKunjungan"
               name="tglKunjungan"
@@ -266,7 +269,7 @@ export default function KunjunganForm({
               className={inputCls}
             />
           </Field>
-          <Field label="Poli tujuan" htmlFor="idPoli" required className="md:col-span-2">
+          <Field label={t("clinicPurpose")} htmlFor="idPoli" required className="md:col-span-2">
             <select
               id="idPoli"
               name="idPoli"
@@ -279,7 +282,7 @@ export default function KunjunganForm({
               }}
               className={inputCls}
             >
-              <option value="">— Pilih poli —</option>
+              <option value="">— {t("selectClinic")} —</option>
               {poli.map((p) => (
                 <option key={p.idPoli} value={p.idPoli}>
                   {p.namaPoli}
@@ -288,10 +291,10 @@ export default function KunjunganForm({
             </select>
           </Field>
           <Field
-            label="Dokter yang dituju"
+            label={t("doctorTarget")}
             htmlFor="idDokter"
             required
-            hint="Dokter ini yang mengisi layanan/tindakan & diagnosa, dan menerima jasa dokter."
+            hint={t("doctorHint")}
           >
             <select
               id="idDokter"
@@ -302,7 +305,7 @@ export default function KunjunganForm({
               onChange={(e) => setIdDokter(e.target.value)}
               className={`${inputCls} disabled:bg-surface-muted`}
             >
-              <option value="">{idPoli ? "— Pilih dokter —" : "Pilih poli terlebih dahulu"}</option>
+              <option value="">{idPoli ? `— ${t("selectDoctor")} —` : t("selectClinicFirst")}</option>
               {dokterTampil.map((d) => (
                 <option key={d.idKaryawan} value={d.idKaryawan}>
                   {d.namaLengkap}
@@ -311,10 +314,10 @@ export default function KunjunganForm({
             </select>
           </Field>
           <Field
-            label="Perawat yang membantu"
+            label={t("nurseSupport")}
             htmlFor="idPerawat"
             required
-            hint="Perawat ini yang mengisi tanda vital & keluhan, dan menerima jasa perawat."
+            hint={t("nurseHint")}
           >
             <select
               id="idPerawat"
@@ -326,7 +329,7 @@ export default function KunjunganForm({
               className={`${inputCls} disabled:bg-surface-muted`}
             >
               <option value="">
-                {idPoli ? "— Pilih perawat —" : "Pilih poli terlebih dahulu"}
+                {idPoli ? `— ${t("selectNurse")} —` : t("selectClinicFirst")}
               </option>
               {perawatTampil.map((d) => (
                 <option key={d.idKaryawan} value={d.idKaryawan}>
@@ -343,7 +346,7 @@ export default function KunjunganForm({
           href="/rekap-pasien"
           className="flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-semibold hover:bg-surface-hover"
         >
-          Batal
+          {t("cancel")}
         </Link>
         <button
           type="submit"
@@ -351,7 +354,7 @@ export default function KunjunganForm({
           className="flex h-10 items-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-60"
         >
           <Save aria-hidden="true" size={16} />
-          {isPending ? "Menyimpan..." : "Daftarkan"}
+          {isPending ? t("saving") : t("register")}
         </button>
       </div>
     </form>

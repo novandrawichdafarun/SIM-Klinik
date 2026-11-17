@@ -4,6 +4,7 @@ import { Download, Filter, Printer } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import type { LaporanLayanan } from "@/types/laporan-layanan";
+import { useTranslations } from "next-intl";
 
 const money = (value: number) =>
   `Rp ${Math.round(value).toLocaleString("id-ID")}`;
@@ -24,6 +25,7 @@ const chartColors = [
 ];
 
 function BarChart({ report }: { report: LaporanLayanan }) {
+  const t = useTranslations("Report");
   const maxRevenue = Math.max(
     ...report.rekap.map((row) => row.pendapatan),
     1,
@@ -32,7 +34,7 @@ function BarChart({ report }: { report: LaporanLayanan }) {
   if (!report.rekap.length) {
     return (
       <p className="py-12 text-center text-xs text-ink-3">
-        Belum ada data pendapatan pada periode ini.
+        {t("emptyRevenue")}
       </p>
     );
   }
@@ -65,6 +67,7 @@ function BarChart({ report }: { report: LaporanLayanan }) {
 }
 
 function DonutChart({ report }: { report: LaporanLayanan }) {
+  const t = useTranslations("Report");
   const segments = report.pendapatanPoli.reduce(
     (result, row, index) => {
       const start = result.current;
@@ -89,10 +92,10 @@ function DonutChart({ report }: { report: LaporanLayanan }) {
       <div
         className="relative size-40 shrink-0 rounded-full print:size-32"
         style={{ background }}
-        aria-label="Diagram kontribusi pendapatan per poli"
+        aria-label={t("revenueChartLabel")}
       >
         <div className="absolute inset-7 grid place-items-center rounded-full bg-surface text-center print:inset-6">
-          <span className="text-[10px] text-ink-3">Total</span>
+          <span className="text-[10px] text-ink-3">{t("totalRevenue")}</span>
           <strong className="text-xs">
             {money(report.ringkasan.totalPendapatan)}
           </strong>
@@ -114,7 +117,7 @@ function DonutChart({ report }: { report: LaporanLayanan }) {
           </div>
         ))}
         {!report.pendapatanPoli.length && (
-          <span className="text-ink-3">Belum ada data pendapatan.</span>
+          <span className="text-ink-3">{t("emptyRevenue")}</span>
         )}
       </div>
     </div>
@@ -136,6 +139,7 @@ export default function LaporanLayananView({
 }: {
   report: LaporanLayanan;
 }) {
+  const t = useTranslations("Report");
   const router = useRouter();
 
   function applyFilter(form: HTMLFormElement) {
@@ -153,13 +157,13 @@ export default function LaporanLayananView({
     const rows = [
       [
         "No.",
-        "Nama Layanan",
-        "Poli",
-        "Tarif Layanan",
-        "Jumlah Kunjungan",
-        "Total Pendapatan",
-        "Kontribusi (%)",
-        "Peringkat",
+        t("serviceName"),
+        t("clinicType"),
+        t("serviceRate"),
+        t("visitCount"),
+        t("totalRevenue"),
+        t("contributionPercent"),
+        t("rank"),
       ],
       ...report.rekap.map((row) => [
         String(row.peringkat),
@@ -187,9 +191,9 @@ export default function LaporanLayananView({
     <div className="report-page space-y-5">
       <header className="print-report-header">
         <p className="text-xs font-semibold uppercase tracking-wider">
-          Sistem Informasi Klinik
+          {t("system")}
         </p>
-        <h1 className="mt-1 text-2xl font-bold">Laporan Layanan</h1>
+        <h1 className="mt-1 text-2xl font-bold">{t("serviceReport")}</h1>
         <p className="mt-1 text-sm">
           Periode {report.filter.mulai} sampai {report.filter.selesai}
           {report.filter.poli !== "Semua" && ` · ${report.filter.poli}`}
@@ -205,7 +209,7 @@ export default function LaporanLayananView({
       >
         <label className="flex-1">
           <span className="mb-1 block text-[10px] font-semibold text-ink-2">
-            Dari tanggal
+            {t("from")}
           </span>
           <input
             name="mulai"
@@ -216,7 +220,7 @@ export default function LaporanLayananView({
         </label>
         <label className="flex-1">
           <span className="mb-1 block text-[10px] font-semibold text-ink-2">
-            Sampai tanggal
+            {t("until")}
           </span>
           <input
             name="selesai"
@@ -227,21 +231,21 @@ export default function LaporanLayananView({
         </label>
         <label className="flex-1">
           <span className="mb-1 block text-[10px] font-semibold text-ink-2">
-            Jenis poli
+            {t("clinicType")}
           </span>
           <select
             name="poli"
             defaultValue={report.filter.poli}
             className="h-10 w-full rounded-lg border border-line px-3 text-xs"
           >
-            <option>Semua</option>
+            <option>{t("allClinics")}</option>
             <option>Poli Umum</option>
             <option>Poli Gigi</option>
           </select>
         </label>
         <button className="flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-white">
           <Filter size={14} />
-          Terapkan Filter
+          {t("apply")}
         </button>
         <button
           type="button"
@@ -249,7 +253,7 @@ export default function LaporanLayananView({
           className="flex h-10 items-center justify-center gap-2 rounded-lg border border-line px-4 text-xs font-semibold"
         >
           <Download size={14} />
-          Unduh Excel
+          {t("download")}
         </button>
         <button
           type="button"
@@ -257,28 +261,28 @@ export default function LaporanLayananView({
           className="flex h-10 items-center justify-center gap-2 rounded-lg border border-line px-4 text-xs font-semibold"
         >
           <Printer size={14} />
-          Cetak PDF
+          {t("print")}
         </button>
       </form>
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 print:grid-cols-4 print:gap-2">
         <SummaryCard
-          label="Total pendapatan"
+          label={t("totalRevenue")}
           value={money(report.ringkasan.totalPendapatan)}
-          hint="Periode terpilih"
+          hint={t("selectedPeriod")}
         />
         <SummaryCard
-          label="Jumlah layanan"
-          value={`${report.ringkasan.jumlahLayanan} layanan`}
-          hint="Seluruh poli"
+          label={t("serviceCount")}
+          value={`${report.ringkasan.jumlahLayanan} ${t("serviceWord")}`}
+          hint={t("allClinicsHint")}
         />
         <SummaryCard
-          label="Pendapatan tertinggi"
+          label={t("topRevenue")}
           value={report.ringkasan.layananTertinggi}
           hint={`Poli ${report.ringkasan.poliTertinggi}`}
         />
         <SummaryCard
-          label="Rata-rata per layanan"
+          label={t("averageService")}
           value={money(report.ringkasan.rataRata)}
           hint="Pendapatan dibagi jumlah layanan"
         />
@@ -286,16 +290,16 @@ export default function LaporanLayananView({
 
       <section className="grid gap-5 lg:grid-cols-2 print:grid-cols-2 print:gap-3">
         <article className="rounded-xl border border-line bg-surface p-4 shadow-sm print:rounded-none print:border-black print:p-3 print:shadow-none">
-          <h2 className="text-sm font-bold">Perbandingan Pendapatan Layanan</h2>
+          <h2 className="text-sm font-bold">{t("revenueComparison")}</h2>
           <p className="mb-5 text-[10px] text-ink-3">
-            Urutan dari kontribusi pendapatan terbesar
+            {t("largestContribution")}
           </p>
           <BarChart report={report} />
         </article>
         <article className="rounded-xl border border-line bg-surface p-4 shadow-sm print:rounded-none print:border-black print:p-3 print:shadow-none">
-          <h2 className="text-sm font-bold">Distribusi Pendapatan per Poli</h2>
+          <h2 className="text-sm font-bold">{t("revenueDistribution")}</h2>
           <p className="mb-5 text-[10px] text-ink-3">
-            Persentase terhadap total pendapatan periode terpilih
+            {t("percentageTotal")}
           </p>
           <DonutChart report={report} />
         </article>
@@ -303,7 +307,7 @@ export default function LaporanLayananView({
 
       <section className="report-table overflow-hidden rounded-xl border border-line bg-surface shadow-sm print:rounded-none print:border-black print:shadow-none">
         <div className="p-4 print:p-3">
-          <h2 className="text-sm font-bold">Rekap Layanan</h2>
+          <h2 className="text-sm font-bold">{t("summary")}</h2>
           <p className="text-[10px] text-ink-3">
             Periode {report.filter.mulai} sampai {report.filter.selesai}
           </p>
@@ -313,13 +317,13 @@ export default function LaporanLayananView({
             <thead className="bg-surface-muted text-[9px] font-bold uppercase print:bg-gray-100">
               <tr className="h-9">
                 <th className="w-[6%] pl-4 print:pl-3">No.</th>
-                <th className="w-[23%]">Nama Layanan</th>
-                <th className="w-[14%]">Poli</th>
-                <th className="w-[16%]">Tarif Layanan</th>
-                <th className="w-[12%]">Kunjungan</th>
-                <th className="w-[17%]">Total Pendapatan</th>
-                <th className="w-[12%]">Kontribusi</th>
-                <th className="w-[8%] pr-4 print:pr-3">Peringkat</th>
+                <th className="w-[23%]">{t("serviceName")}</th>
+                <th className="w-[14%]">{t("clinicType")}</th>
+                <th className="w-[16%]">{t("serviceRate")}</th>
+                <th className="w-[12%]">{t("visits")}</th>
+                <th className="w-[17%]">{t("totalRevenue")}</th>
+                <th className="w-[12%]">{t("contribution")}</th>
+                <th className="w-[8%] pr-4 print:pr-3">{t("rank")}</th>
               </tr>
             </thead>
             <tbody>
@@ -345,7 +349,7 @@ export default function LaporanLayananView({
               {!report.rekap.length && (
                 <tr>
                   <td colSpan={8} className="h-20 text-center text-ink-3">
-                    Belum ada data kunjungan pada periode ini.
+                    {t("emptyVisits")}
                   </td>
                 </tr>
               )}
@@ -355,7 +359,7 @@ export default function LaporanLayananView({
       </section>
 
       <footer className="print-report-footer">
-        Laporan dibuat dari data aktual sistem KlinikPulse
+        {t("generated")}
       </footer>
     </div>
   );

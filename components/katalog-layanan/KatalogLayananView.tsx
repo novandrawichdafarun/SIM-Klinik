@@ -7,6 +7,7 @@ import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { deleteLayananAction } from "@/actions/layanan";
 import type { Layanan } from "@/types/layanan";
+import { useTranslations } from "next-intl";
 const money = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 export default function KatalogLayananView({
   items,
@@ -19,6 +20,7 @@ export default function KatalogLayananView({
   poli: string;
   discount: boolean;
 }) {
+  const t = useTranslations("Service");
   const router = useRouter();
   const [query, setQuery] = useState(q);
   const [pending, start] = useTransition();
@@ -31,15 +33,15 @@ export default function KatalogLayananView({
   const remove = async (item: Layanan) => {
     const setuju = await konfirmasi({
       judul: `Hapus layanan ${item.name}?`,
-      pesan: "Layanan ini akan dihapus dari katalog. Tindakan ini tidak dapat dibatalkan.",
-      teksYa: "Ya, hapus",
+      pesan: t("deleteMessage"),
+      teksYa: t("deleteConfirm"),
       tipe: "bahaya",
     });
     if (!setuju) return;
     const r = await deleteLayananAction(item.id);
     if (!r.success) toast.error(r.error);
     else {
-      toast.success(`Layanan ${item.name} berhasil dihapus.`);
+      toast.success(t("deleted", { name: item.name }));
       router.refresh();
     }
   };
@@ -52,24 +54,24 @@ export default function KatalogLayananView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder="Cari nama atau kode layanan"
+            placeholder={t("search")}
             className="w-full bg-transparent text-xs outline-none"
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          {["Semua", "Poli Umum", "Poli Gigi"].map((v) => (
+          {[{ value: "Semua", label: t("all") }, { value: "Poli Umum", label: t("generalClinic") }, { value: "Poli Gigi", label: t("dentalClinic") }].map(({ value, label }) => (
             <button
-              key={v}
+              key={value}
               onClick={() =>
-                router.push(`/katalog-layanan?poli=${encodeURIComponent(v)}`)
+                router.push(`/katalog-layanan?poli=${encodeURIComponent(value)}`)
               }
               className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
-                poli === v && !(v === "Semua" && discount)
+                poli === value && !(value === "Semua" && discount)
                   ? "border-emerald-400 bg-accent-soft text-accent-ink"
                   : "border-line"
               }`}
             >
-              {v}
+              {label}
             </button>
           ))}
           <button
@@ -78,7 +80,7 @@ export default function KatalogLayananView({
             }
             className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${discount ? "border-emerald-400 bg-accent-soft text-accent-ink" : "border-line"}`}
           >
-            Ada diskon
+            {t("hasDiscount")}
           </button>
         </div>
         <Link
@@ -86,7 +88,7 @@ export default function KatalogLayananView({
           className="flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-4 text-xs font-semibold text-white md:ml-auto"
         >
           <Plus size={15} />
-          Tambah Layanan
+          {t("add")}
         </Link>
       </div>
 
@@ -100,13 +102,13 @@ export default function KatalogLayananView({
           <table className="w-full min-w-190 border-collapse text-xs text-left">
             <thead className="bg-surface-muted text-[9px] font-bold uppercase text-ink-2">
               <tr className="h-9">
-                <th className="pl-4">Layanan</th>
-                <th>Poli</th>
-                <th>Kategori</th>
-                <th>Tarif</th>
-                <th>Diskon</th>
-                <th>Status</th>
-                <th className="pr-4 text-center">Aksi</th>
+                <th className="pl-4">{t("service")}</th>
+                <th>{t("clinicType")}</th>
+                <th>{t("category")}</th>
+                <th>{t("rate")}</th>
+                <th>{t("discount")}</th>
+                <th>{t("status")}</th>
+                <th className="pr-4 text-center">{t("actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -132,7 +134,7 @@ export default function KatalogLayananView({
                   </td>
                   <td>
                     <span className="rounded-full bg-accent-soft px-2 py-1 text-[10px] text-accent-ink">
-                      {i.active ? "Aktif" : "Nonaktif"}
+                      {i.active ? t("active") : t("inactive")}
                     </span>
                   </td>
                   <td className="pr-4">
@@ -157,7 +159,7 @@ export default function KatalogLayananView({
               {!items.length && (
                 <tr>
                   <td colSpan={7} className="h-24 text-center text-ink-3">
-                    Tidak ada layanan yang cocok.
+                    {t("noMatch")}
                   </td>
                 </tr>
               )}

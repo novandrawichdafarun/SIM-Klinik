@@ -20,33 +20,29 @@ import type {
 } from "@/types/jasa";
 import { formatDesimal, formatRupiah, formatTanggal } from "@/utils/format";
 import { labelBulan, labelBulanTahun } from "@/utils/date";
+import { useTranslations } from "next-intl";
 
 type Filter = "semua" | StatusPerolehan;
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: "semua", label: "Semua" },
-  { value: "belum_diklaim", label: "Belum diklaim" },
-  { value: "diklaim", label: "Diklaim" },
+const FILTERS: { value: Filter; key: "all" | "unclaimed" | "claimed" }[] = [
+  { value: "semua", key: "all" },
+  { value: "belum_diklaim", key: "unclaimed" },
+  { value: "diklaim", key: "claimed" },
 ];
 
-const STATUS_KLAIM_LABEL: Record<string, string> = {
-  diajukan: "Diajukan",
-  disetujui: "Disetujui",
-  dicairkan: "Dicairkan",
-};
-
 function StatusBadge({ item }: { item: PerolehanJasa }) {
+  const t = useTranslations("Fees");
   const map: Record<StatusPerolehan, { label: string; cls: string }> = {
-    diklaim: { label: "Diklaim", cls: "bg-accent-soft text-accent-ink" },
+    diklaim: { label: t("claimed"), cls: "bg-accent-soft text-accent-ink" },
     belum_diklaim: {
-      label: "Belum diklaim",
+      label: t("unclaimed"),
       cls: "bg-warning-soft text-warning-ink",
     },
   };
   const { label, cls } = map[item.status];
   const title =
     item.status === "diklaim" && item.statusKlaim
-      ? `Status klaim: ${STATUS_KLAIM_LABEL[item.statusKlaim] ?? item.statusKlaim}`
+      ? t("claimStatus", { status: item.statusKlaim })
       : undefined;
   return (
     <span
@@ -111,6 +107,7 @@ export default function JasaPelayananView({
   items,
   ringkasan,
 }: JasaPelayananData) {
+  const t = useTranslations("Fees");
   const router = useRouter();
   const pathname = usePathname();
   const [filter, setFilter] = useState<Filter>("semua");
@@ -163,9 +160,9 @@ export default function JasaPelayananView({
   async function handleKlaim() {
     if (selectedItems.length === 0) return;
     const setuju = await konfirmasi({
-      judul: "Ajukan klaim pencairan?",
-      pesan: `${selectedItems.length} perolehan senilai ${formatRupiah(selectedTotal)}.\nSetelah diajukan, perolehan ini tidak dapat diklaim ulang.`,
-      teksYa: "Ya, ajukan klaim",
+      judul: t("claimRequest"),
+      pesan: t("claimMessage", { count: selectedItems.length, amount: formatRupiah(selectedTotal) }),
+      teksYa: t("confirmClaim"),
     });
     if (!setuju) return;
     startTransition(async () => {
@@ -177,7 +174,7 @@ export default function JasaPelayananView({
         return;
       }
       setSelected(new Set());
-      toast.success(result.message ?? "Klaim berhasil diajukan.");
+      toast.success(result.message ?? t("claimSuccess"));
       router.refresh();
     });
   }
@@ -197,7 +194,7 @@ export default function JasaPelayananView({
   const bulanSelect = (
     <label className="relative flex h-11 items-center gap-2 rounded-lg border border-line bg-surface pr-9 pl-3 text-sm font-medium shadow-sm">
       <CalendarDays aria-hidden="true" size={16} className="text-ink-2" />
-      <span className="sr-only">Pilih bulan</span>
+      <span className="sr-only">{t("month")}</span>
       <select
         value={bulan}
         onChange={(e) => changeBulan(e.target.value)}
@@ -224,8 +221,7 @@ export default function JasaPelayananView({
       {!jabatan && (
         <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-info-ink">
           <Info aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
-          Jabatan Anda tidak termasuk penerima jasa pelayanan (hanya dokter dan
-          perawat), sehingga tindakan tidak dihitung.
+          {t("eligibility")}
         </p>
       )}
 
@@ -245,14 +241,14 @@ export default function JasaPelayananView({
         <StatCard
           icon={<Clock aria-hidden="true" size={18} />}
           tone="warning"
-          label="Belum diklaim"
+          label={t("unclaimed")}
           value={formatRupiah(ringkasan.belumDiklaim)}
           note={`${ringkasan.jumlahBelumDiklaim} perolehan siap diklaim`}
         />
         <StatCard
           icon={<CircleCheck aria-hidden="true" size={18} />}
           tone="accent"
-          label="Sudah diklaim"
+          label={t("claimed")}
           value={formatRupiah(ringkasan.sudahDiklaim)}
           note={`${ringkasan.jumlahSudahDiklaim} perolehan · status diajukan / diproses`}
         />
@@ -279,14 +275,14 @@ export default function JasaPelayananView({
                     : "border-line bg-surface hover:bg-surface-hover"
                 }`}
               >
-                {f.label}
+                {t(f.key)}
               </button>
             ))}
           </div>
           <div className="hidden items-center gap-4 md:ml-auto md:flex">
             <div className="text-right">
               <p className="text-[11px] text-ink-3">
-                {selectedItems.length} dipilih
+                {selectedItems.length} {t("selected")}
               </p>
               <p className="font-bold tabular-nums">
                 {formatRupiah(selectedTotal)}
@@ -294,8 +290,8 @@ export default function JasaPelayananView({
             </div>
             {klaimButton(
               selectedItems.length > 0
-                ? `Klaim (${selectedItems.length} dipilih)`
-                : "Klaim",
+                ? `${t("claim")} (${selectedItems.length} ${t("selected")})`
+                : t("claim"),
             )}
           </div>
         </div>
@@ -308,19 +304,19 @@ export default function JasaPelayananView({
                 <th className="w-12 pl-5">
                   <input
                     type="checkbox"
-                    aria-label="Pilih semua perolehan yang belum diklaim"
+                    aria-label={t("selectAll")}
                     checked={allVisibleSelected}
                     disabled={claimableVisible.length === 0}
                     onChange={toggleAll}
                     className="size-4.5 cursor-pointer accent-chart disabled:cursor-not-allowed disabled:opacity-40"
                   />
                 </th>
-                <th className="px-3">Tanggal</th>
-                <th className="px-3">Tindakan</th>
-                <th className="px-3">Biaya tindakan</th>
-                <th className="px-3">Persentase</th>
-                <th className="px-3">Jasa pelayanan</th>
-                <th className="pr-5">Status</th>
+                <th className="px-3">{t("date")}</th>
+                <th className="px-3">{t("procedure")}</th>
+                <th className="px-3">{t("procedureCost")}</th>
+                <th className="px-3">{t("percentage")}</th>
+                <th className="px-3">{t("serviceFee")}</th>
+                <th className="pr-5">{t("status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -348,7 +344,7 @@ export default function JasaPelayananView({
                     <td className="px-3">
                       <span className="font-semibold">{it.namaLayanan}</span>
                       <span className="block text-xs text-ink-3">
-                        sebagai {it.peran === "dokter" ? "Dokter" : "Perawat"}
+                        {t("asRole", { role: it.peran === "dokter" ? t("doctor") : t("nurse") })}
                       </span>
                     </td>
                     <td className="px-3 tabular-nums">
@@ -416,38 +412,37 @@ export default function JasaPelayananView({
         {visible.length === 0 && (
           <p className="px-5 py-8 text-center text-sm text-ink-3">
             {items.length === 0
-              ? `Belum ada tindakan yang Anda tangani pada ${labelBulanTahun(bulan)}.`
-              : "Tidak ada perolehan dengan status ini."}
+              ? t("noProcedure", { month: labelBulanTahun(bulan) })
+              : t("noMatch")}
           </p>
         )}
 
         <footer className="flex flex-col gap-1 border-t border-line px-5 py-3 text-xs text-ink-3 sm:flex-row sm:justify-between">
           <span>
-            Menampilkan {visible.length} penanganan · {labelBulanTahun(bulan)}
+            {t("showing", { count: visible.length, month: labelBulanTahun(bulan) })}
           </span>
           <span className="font-bold text-ink">
-            Total perolehan: {formatRupiah(ringkasan.total)}
+            {t("totalFees", { amount: formatRupiah(ringkasan.total) })}
           </span>
         </footer>
       </section>
 
       <p className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-info-ink">
         <Info aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
-        Nominal = biaya tindakan × persentase tarif sesuai jabatan Anda pada
-        tanggal tindakan.
+        {t("calculationInfo")}
       </p>
 
       {/* Mobile: bilah klaim menempel di bawah */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 shadow-high md:hidden">
         <div>
           <p className="text-[11px] text-ink-3">
-            {selectedItems.length} perolehan dipilih
+            {selectedItems.length} {t("selected")}
           </p>
           <p className="font-bold tabular-nums">
             {formatRupiah(selectedTotal)}
           </p>
         </div>
-        {klaimButton("Klaim")}
+        {klaimButton(t("claim"))}
       </div>
     </div>
   );

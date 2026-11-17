@@ -1,5 +1,6 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import LocaleDocumentSync from "./LocaleDocumentSync";
 
 export default async function IntlProvider({
   children,
@@ -11,6 +12,7 @@ export default async function IntlProvider({
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
+      <LocaleDocumentSync />
       {children}
     </NextIntlClientProvider>
   );

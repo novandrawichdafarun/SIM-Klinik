@@ -6,6 +6,7 @@ import { ChevronRight, Lock, UserPlus } from "lucide-react";
 import type { AksesRekap, PasienRingkas } from "@/types/rekap-pasien";
 import { formatTanggal, maskNik } from "@/utils/format";
 import { SearchBox } from "./RekapToolbar";
+import { useTranslations } from "next-intl";
 
 export default function PasienListView({
   items,
@@ -19,15 +20,16 @@ export default function PasienListView({
   mode: "saya" | "semua";
 }) {
   const router = useRouter();
+  const t = useTranslations("Patient");
 
   return (
     <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
       <div className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:p-5">
-        <SearchBox q={q} placeholder="Cari nama, NIK, atau no. BPJS" />
+        <SearchBox q={q} placeholder={t("search")} />
         <div className="flex items-center gap-3 md:ml-auto">
           {mode === "saya" ? (
             <p className="flex items-center gap-1.5 text-xs text-ink-3">
-              <Lock aria-hidden="true" size={13} /> Hanya pasien yang pernah Anda tangani
+              <Lock aria-hidden="true" size={13} /> {t("handledOnly")}
             </p>
           ) : (
             akses.bisaTambahPasien && (
@@ -35,7 +37,7 @@ export default function PasienListView({
                 href="/rekap-pasien/pasien/tambah"
                 className="flex h-10 items-center gap-1.5 rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600"
               >
-                <UserPlus aria-hidden="true" size={16} /> Tambah Pasien
+                <UserPlus aria-hidden="true" size={16} /> {t("add")}
               </Link>
             )
           )}
@@ -58,16 +60,16 @@ export default function PasienListView({
                   <span className="font-medium tabular-nums">{maskNik(p.NIK)}</span>
                 </span>
                 <span>
-                  <span className="block text-ink-3">No. BPJS</span>
+                  <span className="block text-ink-3">{t("bpjsNumber")}</span>
                   <span className="font-medium tabular-nums">{p.noBpjs ?? "-"}</span>
                 </span>
                 <span>
-                  <span className="block text-ink-3">Pemeriksaan terakhir</span>
+                  <span className="block text-ink-3">{t("lastExam")}</span>
                   <span className="font-medium">{formatTanggal(p.pemeriksaanTerakhir)}</span>
                 </span>
                 {akses.bisaLihatDiagnosa && (
                   <span>
-                    <span className="block text-ink-3">Diagnosa terakhir</span>
+                    <span className="block text-ink-3">{t("lastDiagnosis")}</span>
                     <span className="font-medium">{p.diagnosaTerakhir ?? "-"}</span>
                   </span>
                 )}
@@ -79,10 +81,10 @@ export default function PasienListView({
         {items.length === 0 && (
           <p className="px-4 py-8 text-center text-sm text-ink-3">
             {q
-              ? `Tidak ada pasien yang cocok dengan "${q}".`
+              ? t("noMatch", { query: q })
               : mode === "saya"
-                ? "Belum ada pasien yang Anda tangani."
-                : "Belum ada data pasien."}
+                ? t("noHandled")
+                : t("empty")}
           </p>
         )}
       </div>
@@ -91,11 +93,11 @@ export default function PasienListView({
         <table className="w-full min-w-180 border-collapse text-left text-sm">
           <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
             <tr className="h-10">
-              <th className="pl-5">Pasien</th>
+              <th className="pl-5">{t("patient")}</th>
               <th className="px-3">NIK</th>
-              <th className="px-3">No. BPJS</th>
-              <th className="px-3">Pemeriksaan terakhir</th>
-              {akses.bisaLihatDiagnosa && <th className="px-3">Diagnosa terakhir</th>}
+              <th className="px-3">{t("bpjsNumber")}</th>
+              <th className="px-3">{t("lastExam")}</th>
+              {akses.bisaLihatDiagnosa && <th className="px-3">{t("lastDiagnosis")}</th>}
               <th className="pr-5">
                 <span className="sr-only">Detail</span>
               </th>
@@ -107,7 +109,7 @@ export default function PasienListView({
                 key={p.idPasien}
                 role="link"
                 tabIndex={0}
-                aria-label={`Lihat detail pasien ${p.namaLengkap}`}
+                aria-label={t("detail", { name: p.namaLengkap })}
                 onClick={(event) => {
                   if ((event.target as HTMLElement).closest("a, button")) return;
                   router.push(`/rekap-pasien/${p.idPasien}`);
@@ -136,7 +138,7 @@ export default function PasienListView({
                 <td className="pr-5 text-right">
                   <Link
                     href={`/rekap-pasien/${p.idPasien}`}
-                    aria-label={`Lihat pasien ${p.namaLengkap}`}
+                    aria-label={t("detail", { name: p.namaLengkap })}
                     className="inline-grid size-8 place-items-center rounded-lg text-ink-2 hover:bg-surface-hover"
                   >
                     <ChevronRight aria-hidden="true" size={17} />
@@ -148,10 +150,10 @@ export default function PasienListView({
               <tr>
                 <td colSpan={akses.bisaLihatDiagnosa ? 6 : 5} className="h-24 text-center text-sm text-ink-3">
                   {q
-                    ? `Tidak ada pasien yang cocok dengan "${q}".`
+                    ? t("noMatch", { query: q })
                     : mode === "saya"
-                      ? "Belum ada pasien yang Anda tangani."
-                      : "Belum ada data pasien."}
+                      ? t("noHandled")
+                      : t("empty")}
                 </td>
               </tr>
             )}

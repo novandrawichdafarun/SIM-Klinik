@@ -19,6 +19,7 @@ import RingkasanIdentitasPasien from "./RingkasanIdentitasPasien";
 import Info from "../ui/Info";
 import Section from "../ui/Section";
 import { tanggalPanjang } from "@/utils/date";
+import { useTranslations } from "next-intl";
 
 export default function PasienDetailView({
   pasien: p,
@@ -29,6 +30,7 @@ export default function PasienDetailView({
   riwayat: RiwayatPenanganan[];
   akses: AksesRekap;
 }) {
+  const t = useTranslations("Patient");
   const router = useRouter();
   const [tab, setTab] = useState<"identitas" | "riwayat">("identitas");
   const [selectedId, setSelectedId] = useState<number | null>(
@@ -48,10 +50,9 @@ export default function PasienDetailView({
 
   async function hapus() {
     const setuju = await konfirmasi({
-      judul: `Hapus pasien ${p.namaLengkap}?`,
-      pesan:
-        "Pasien yang memiliki riwayat kunjungan tidak dapat dihapus. Penghapusan data pasien tanpa riwayat tidak dapat dibatalkan.",
-      teksYa: "Ya, hapus",
+      judul: t("deleteTitle", { name: p.namaLengkap }),
+      pesan: t("deleteMessage"),
+      teksYa: t("deleteConfirm"),
       tipe: "bahaya",
     });
     if (!setuju) return;
@@ -61,7 +62,7 @@ export default function PasienDetailView({
         toast.error(res.error);
         return;
       }
-      toast.success(`Pasien ${p.namaLengkap} berhasil dihapus.`);
+      toast.success(t("deleted", { name: p.namaLengkap }));
       router.replace("/rekap-pasien?tab=semua");
     });
   }
@@ -71,7 +72,7 @@ export default function PasienDetailView({
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Link
           href={kembaliHref}
-          aria-label="Kembali ke rekap pasien"
+          aria-label={t("backToRecords")}
           className="grid size-9 place-items-center rounded-lg border border-line bg-surface hover:bg-surface-hover md:hidden"
         >
           <ArrowLeft aria-hidden="true" size={17} />
@@ -86,7 +87,7 @@ export default function PasienDetailView({
                 href={`/rekap-pasien/pasien/${p.idPasien}/ubah`}
                 className="flex h-10 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-sm font-semibold shadow-sm hover:bg-surface-hover"
               >
-                <Pencil aria-hidden="true" size={15} /> Ubah Data
+                <Pencil aria-hidden="true" size={15} /> {t("editData")}
               </Link>
             )}
             {akses.bisaHapusPasien && (
@@ -94,8 +95,8 @@ export default function PasienDetailView({
                 type="button"
                 onClick={hapus}
                 disabled={isPending}
-                aria-label={`Hapus pasien ${p.namaLengkap}`}
-                title="Hapus pasien"
+                aria-label={t("deleteTitle", { name: p.namaLengkap })}
+                title={t("deleteConfirm")}
                 className="grid size-10 place-items-center rounded-lg border border-danger-line bg-danger-soft text-danger-ink hover:bg-danger-line disabled:opacity-60"
               >
                 <Trash2 aria-hidden="true" size={16} />
@@ -117,7 +118,7 @@ export default function PasienDetailView({
           <div className="space-y-5">
             <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
               <header className="p-5">
-                <h2 className="text-[15px] font-bold">Riwayat Kunjungan</h2>
+                <h2 className="text-[15px] font-bold">{t("visitHistory")}</h2>
               </header>
               {riwayat.length ? (
                 <>
@@ -125,10 +126,10 @@ export default function PasienDetailView({
                     <table className="w-full min-w-140 border-collapse text-left text-sm">
                       <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
                         <tr className="h-10">
-                          <th className="pl-5">Tanggal</th>
-                          <th className="px-3">Layanan</th>
-                          <th className="px-3">Dokter</th>
-                          <th className="px-3">Diagnosa</th>
+                          <th className="pl-5">{t("visitDate")}</th>
+                          <th className="px-3">{t("visitService")}</th>
+                          <th className="px-3">{t("visitDoctor")}</th>
+                          <th className="px-3">{t("diagnosis")}</th>
                           <th className="pr-5">
                             <span className="sr-only">Detail</span>
                           </th>
@@ -207,7 +208,7 @@ export default function PasienDetailView({
                 </>
               ) : (
                 <p className="px-5 pb-5 text-sm text-ink-3">
-                  Belum ada riwayat penanganan.
+                  {t("historyEmpty")}
                 </p>
               )}
             </section>
@@ -217,20 +218,20 @@ export default function PasienDetailView({
       ) : (
         <>
           <div role="tablist" className="mb-5 flex gap-6 border-b border-line">
-            {(["identitas", "riwayat"] as const).map((t) => (
+            {(["identitas", "riwayat"] as const).map((tabKey) => (
               <button
-                key={t}
+                key={tabKey}
                 type="button"
                 role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
+                aria-selected={tab === tabKey}
+                onClick={() => setTab(tabKey)}
                 className={`-mb-px border-b-2 px-1 pb-2.5 text-sm font-semibold transition ${
-                  tab === t
+                  tab === tabKey
                     ? "border-emerald-500 text-ink"
                     : "border-transparent text-ink-3 hover:text-ink"
                 }`}
               >
-                {t === "identitas" ? "Identitas" : "Riwayat Penanganan"}
+                {tabKey === "identitas" ? t("identity") : t("handlingHistory")}
               </button>
             ))}
           </div>
@@ -243,59 +244,59 @@ export default function PasienDetailView({
             />
             {tab === "identitas" ? (
               <div className="space-y-5">
-                <Section title="Data Demografi">
+                <Section title={t("demographicsShort")}>
                   <Info label="Nama lengkap" value={p.namaLengkap} />
-                  <Info label="Tempat lahir" value={p.tempatLahir} />
+                  <Info label={t("birthPlace")} value={p.tempatLahir} />
                   <Info
-                    label="Tanggal lahir"
+                    label={t("birthDate")}
                     value={tanggalPanjang(p.tanggalLahir)}
                   />
                   <Info
-                    label="Usia"
-                    value={usia !== null ? `${usia} tahun` : null}
+                    label={t("age")}
+                    value={usia !== null ? `${usia} ${t("years")}` : null}
                   />
                   <Info label="Jenis kelamin" value={kelamin} />
-                  <Info label="Golongan darah" value={p.golonganDarah} />
-                  <Info label="Status pernikahan" value={p.statusPernikahan} />
-                  <Info label="Agama" value={p.agama} />
-                  <Info label="Pekerjaan" value={p.pekerjaan} />
+                  <Info label={t("bloodGroup")} value={p.golonganDarah} />
+                  <Info label={t("maritalStatus")} value={p.statusPernikahan} />
+                  <Info label={t("religion")} value={p.agama} />
+                  <Info label={t("occupation")} value={p.pekerjaan} />
                 </Section>
-                <Section title="Kontak & Alamat">
+                <Section title={t("contact")}>
                   <Info label="Nomor WhatsApp" value={formatNomorHp(p.noHp)} />
                   <Info label="Email" value={p.email} />
                   <Info
-                    label="Alamat domisili"
+                    label={t("domicile")}
                     value={
-                      p.alamatDomisili ?? (p.alamat ? "Sama dengan KTP" : null)
+                      p.alamatDomisili ?? (p.alamat ? t("sameAsId") : null)
                     }
                   />
-                  <Info label="Alamat lengkap (KTP)" value={p.alamat} wide />
+                  <Info label={t("address")} value={p.alamat} wide />
                   <Info label="Kecamatan" value={p.kecamatan} />
                   <Info label="Kota / Kabupaten" value={p.kotaKabupaten} />
                   <Info label="Provinsi" value={p.provinsi} />
                 </Section>
-                <Section title="Penjamin & Asuransi">
-                  <Info label="Jenis penjamin" value={p.jenisPenjamin} />
-                  <Info label="Nomor kartu BPJS" value={p.noBpjs} />
-                  <Info label="FKTP asal" value={p.fktpAsal} />
+                <Section title={t("insurance")}>
+                  <Info label={t("payerType")} value={p.jenisPenjamin} />
+                  <Info label={t("bpjs")} value={p.noBpjs} />
+                  <Info label={t("fktpOrigin")} value={p.fktpAsal} />
                 </Section>
               </div>
             ) : (
               <section className="overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
                 <header className="flex flex-wrap items-center justify-between gap-2 p-5">
-                  <h2 className="text-[15px] font-bold">Riwayat Penanganan</h2>
+                  <h2 className="text-[15px] font-bold">{t("handlingHistory")}</h2>
                 </header>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-180 border-collapse text-left text-sm">
                     <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
                       <tr className="h-10">
-                        <th className="pl-5">Tanggal</th>
-                        <th className="px-3">ID Kunjungan</th>
-                        <th className="px-3">Poli / Layanan</th>
-                        <th className="px-3">Dokter</th>
-                        <th className="px-3">Perawat</th>
-                        <th className="px-3">Diagnosa</th>
-                        <th className="pr-5">Status</th>
+                        <th className="pl-5">{t("visitDate")}</th>
+                        <th className="px-3">{t("visitCode")}</th>
+                        <th className="px-3">{t("clinicService")}</th>
+                        <th className="px-3">{t("visitDoctor")}</th>
+                        <th className="px-3">{t("nurse")}</th>
+                        <th className="px-3">{t("diagnosis")}</th>
+                        <th className="pr-5">{t("status")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -329,7 +330,7 @@ export default function PasienDetailView({
                             colSpan={7}
                             className="h-24 text-center text-sm text-ink-3"
                           >
-                            Belum ada riwayat penanganan.
+                            {t("historyEmpty")}
                           </td>
                         </tr>
                       )}
@@ -348,7 +349,7 @@ export default function PasienDetailView({
                   disabled={isPending}
                   className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-danger-line bg-surface text-sm font-semibold text-danger-ink disabled:opacity-60"
                 >
-                  <Trash2 aria-hidden="true" size={15} /> Hapus
+                  <Trash2 aria-hidden="true" size={15} /> {t("deleteConfirm")}
                 </button>
               )}
               {akses.bisaUbahPasien && (
@@ -356,7 +357,7 @@ export default function PasienDetailView({
                   href={`/rekap-pasien/pasien/${p.idPasien}/ubah`}
                   className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-500 text-sm font-semibold text-white"
                 >
-                  <Pencil aria-hidden="true" size={15} /> Ubah Data
+                  <Pencil aria-hidden="true" size={15} /> {t("editData")}
                 </Link>
               )}
             </div>

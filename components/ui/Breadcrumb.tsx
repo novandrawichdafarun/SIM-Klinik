@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export type Crumb = { label: string; href?: string };
 
 export default function Breadcrumb({ items }: { items: Crumb[] }) {
+  const t = useTranslations("Common");
+
   return (
-    <nav aria-label="Breadcrumb" className="mb-2 text-[11px] text-ink-2">
+    <nav aria-label={t("back")} className="mb-2 text-[11px] text-ink-2">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => {
           const last = i === items.length - 1;

@@ -6,8 +6,7 @@ import { kirimRatingAction } from "@/actions/invoice";
 import ErrorBox from "@/components/ui/ErrorBox";
 import { NAMA_KLINIK } from "@/libs/klinik";
 import type { ActionResponse } from "@/types/action";
-
-const KETERANGAN = ["", "Sangat kurang", "Kurang", "Cukup", "Baik", "Sangat baik"];
+import { useTranslations } from "next-intl";
 
 /** Pilihan bintang 1-5 berbasis radio (bisa dipakai dengan keyboard) */
 function PilihBintang({
@@ -23,6 +22,7 @@ function PilihBintang({
   nilai: number;
   onChange: (n: number) => void;
 }) {
+  const t = useTranslations("Invoice");
   const [hover, setHover] = useState(0);
   const tampil = hover || nilai;
   return (
@@ -42,7 +42,7 @@ function PilihBintang({
                 onChange={() => onChange(n)}
                 className="peer sr-only"
               />
-              <span className="sr-only">{`${n} bintang`}</span>
+              <span className="sr-only">{t("stars", { count: n })}</span>
               <Star
                 aria-hidden="true"
                 size={34}
@@ -53,7 +53,11 @@ function PilihBintang({
             </label>
           ))}
         </div>
-        <span className="text-sm text-ink-2">{KETERANGAN[tampil]}</span>
+        <span className="text-sm text-ink-2">
+          {tampil
+            ? t(["", "veryPoor", "poor", "fair", "good", "veryGood"][tampil])
+            : ""}
+        </span>
       </div>
     </fieldset>
   );
@@ -68,6 +72,7 @@ export default function RatingForm({
   namaDokter: string | null;
   namaPerawat: string | null;
 }) {
+  const t = useTranslations("Invoice");
   const [state, formAction, pending] = useActionState<ActionResponse | null, FormData>(
     kirimRatingAction.bind(null, token),
     null,
@@ -81,9 +86,9 @@ export default function RatingForm({
     return (
       <section className="flex flex-col items-center gap-3 rounded-xl border border-line bg-surface p-10 text-center shadow-sm">
         <CircleCheck aria-hidden="true" size={44} className="text-emerald-500" />
-        <h2 className="text-xl font-bold">Terima kasih!</h2>
+        <h2 className="text-xl font-bold">{t("thanksForRating")}</h2>
         <p className="max-w-sm text-sm text-ink-3">
-          Penilaian Anda sudah kami terima dan akan membantu {NAMA_KLINIK} meningkatkan pelayanan.
+          {t("ratingAlreadyReceived", { clinic: NAMA_KLINIK })}
         </p>
       </section>
     );
@@ -101,7 +106,7 @@ export default function RatingForm({
       {state && !state.success && <ErrorBox message={state.error} />}
       <PilihBintang
         name="nilaiDokter"
-        judul="Dokter yang menangani"
+        judul={t("doctorInCharge")}
         subjudul={namaDokter}
         nilai={nilai.dokter}
         onChange={(n) => setNilai((p) => ({ ...p, dokter: n }))}
@@ -109,7 +114,7 @@ export default function RatingForm({
       {adaPerawat && (
         <PilihBintang
           name="nilaiPerawat"
-          judul="Perawat yang menangani"
+          judul={t("nurseInCharge")}
           subjudul={namaPerawat}
           nilai={nilai.perawat}
           onChange={(n) => setNilai((p) => ({ ...p, perawat: n }))}
@@ -117,21 +122,21 @@ export default function RatingForm({
       )}
       <PilihBintang
         name="nilaiKlinik"
-        judul="Pelayanan klinik"
-        subjudul="Kebersihan, kenyamanan, waktu tunggu, dan pelayanan administrasi"
+        judul={t("clinicService")}
+        subjudul={t("clinicServiceHint")}
         nilai={nilai.klinik}
         onChange={(n) => setNilai((p) => ({ ...p, klinik: n }))}
       />
       <label className="block rounded-xl border border-line bg-surface p-4 shadow-sm md:p-5">
-        <span className="font-semibold">Kritik & saran</span>
-        <span className="text-sm text-ink-3"> (opsional)</span>
+        <span className="font-semibold">{t("feedback")}</span>
+        <span className="text-sm text-ink-3">{t("optional")}</span>
         <textarea
           name="ulasan"
           rows={4}
           maxLength={1000}
           value={ulasan}
           onChange={(e) => setUlasan(e.target.value)}
-          placeholder="Ceritakan pengalaman Anda…"
+          placeholder={t("feedbackPlaceholder")}
           className="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-emerald-500"
         />
       </label>
@@ -140,10 +145,10 @@ export default function RatingForm({
         disabled={!lengkap || pending}
         className="h-11 w-full rounded-lg bg-emerald-500 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-50"
       >
-        {pending ? "Mengirim…" : "Kirim Penilaian"}
+        {pending ? t("sending") : t("sendRating")}
       </button>
       {!lengkap && (
-        <p className="text-center text-xs text-ink-3">Pilih bintang untuk setiap penilaian.</p>
+        <p className="text-center text-xs text-ink-3">{t("selectAllStars")}</p>
       )}
     </form>
   );

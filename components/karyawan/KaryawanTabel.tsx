@@ -18,6 +18,7 @@ import {
 import Avatar from "@/components/ui/Avatar";
 import type { KaryawanListResult } from "@/types/karyawan";
 import { roleLabel } from "@/utils/format";
+import { useTranslations } from "next-intl";
 
 type Props = KaryawanListResult & { q: string };
 
@@ -61,6 +62,8 @@ export default function KaryawanTabel({
   pageSize,
   q,
 }: Props) {
+  const t = useTranslations("Employee");
+  const commonT = useTranslations("Common");
   const router = useRouter();
   const [query, setQuery] = useState(q);
   const [isPending, startTransition] = useTransition();
@@ -87,12 +90,12 @@ export default function KaryawanTabel({
             size={19}
             className="shrink-0 text-ink-2"
           />
-          <span className="sr-only">Cari karyawan</span>
+          <span className="sr-only">{t("search")}</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari nama karyawan, NIK, NIP, atau nomor STR..."
+            placeholder={t("search")}
             className="w-full bg-transparent text-xs outline-none placeholder:text-ink-3"
           />
         </label>
@@ -103,7 +106,7 @@ export default function KaryawanTabel({
         >
           <UserRoundPlus aria-hidden="true" size={16} />
           <Plus aria-hidden="true" size={14} className="-ml-2" />
-          Tambah Karyawan Baru
+          {t("addNew")}
         </Link>
       </div>
 
@@ -117,12 +120,12 @@ export default function KaryawanTabel({
           <table className="w-full min-w-212.5 border-collapse text-left">
             <thead className="bg-surface-muted">
               <tr className="h-10 text-[10px] font-bold text-ink-2">
-                <th className="pl-4">KARYAWAN &amp; NIP</th>
-                <th className="px-3">PERAN / HAK AKSES</th>
-                <th className="px-3">JABATAN &amp; UNIT KERJA</th>
-                <th className="px-3">NIK &amp; KONTAK</th>
-                <th className="px-3">LEGALITAS STR / SIP</th>
-                <th className="px-3">AKSI</th>
+                <th className="pl-4">{t("tableEmployee")}</th>
+                <th className="px-3">{t("tableRole")}</th>
+                <th className="px-3">{t("tablePosition")}</th>
+                <th className="px-3">{t("tableContact")}</th>
+                <th className="px-3">{t("tableLegal")}</th>
+                <th className="px-3">{t("actions")}</th>
               </tr>
             </thead>
 
@@ -161,7 +164,7 @@ export default function KaryawanTabel({
                         </span>
                       ) : (
                         <span className="inline-flex rounded-full bg-surface-hover px-2.5 py-1 text-[10px] text-ink-3">
-                          Belum ada akun
+                          {t("noAccountShort")}
                         </span>
                       )}
                       {!k.statusAktif && (
@@ -218,16 +221,16 @@ export default function KaryawanTabel({
                     <div className="flex items-center gap-1">
                       <Link
                         href={`/karyawan/${k.idKaryawan}`}
-                        aria-label={`Lihat detail ${k.namaLengkap}`}
-                        title="Lihat detail"
+                        aria-label={`${t("detail")} ${k.namaLengkap}`}
+                        title={t("detail")}
                         className={iconLinkClass}
                       >
                         <Eye aria-hidden="true" size={16} />
                       </Link>
                       <Link
                         href={`/karyawan/${k.idKaryawan}/ubah`}
-                        aria-label={`Ubah data ${k.namaLengkap}`}
-                        title="Ubah data"
+                        aria-label={`${t("edit")} ${k.namaLengkap}`}
+                        title={t("edit")}
                         className={iconLinkClass}
                       >
                         <Pencil aria-hidden="true" size={16} />
@@ -235,8 +238,8 @@ export default function KaryawanTabel({
                       {k.idUser ? (
                         <Link
                           href={`/hak-akses?user=${k.idUser}`}
-                          aria-label={`Atur hak akses ${k.namaLengkap}`}
-                          title="Atur hak akses"
+                          aria-label={`${t("setAccess")} ${k.namaLengkap}`}
+                          title={t("setAccess")}
                           className={iconLinkClass}
                         >
                           <ShieldCheck aria-hidden="true" size={16} />
@@ -244,8 +247,8 @@ export default function KaryawanTabel({
                       ) : (
                         <Link
                           href={`/akun/tambah?karyawan=${k.idKaryawan}`}
-                          aria-label={`Buat akun untuk ${k.namaLengkap}`}
-                          title="Buat akun"
+                          aria-label={`${t("createAccount")} ${k.namaLengkap}`}
+                          title={t("createAccount")}
                           className={iconLinkClass}
                         >
                           <KeyRound aria-hidden="true" size={16} />
@@ -263,8 +266,8 @@ export default function KaryawanTabel({
                     className="h-24 text-center text-sm text-ink-3"
                   >
                     {q
-                      ? `Tidak ada karyawan yang cocok dengan "${q}".`
-                      : "Belum ada data karyawan."}
+                      ? t("noMatch", { query: q })
+                      : t("empty")}
                   </td>
                 </tr>
               )}
@@ -278,20 +281,20 @@ export default function KaryawanTabel({
             <strong>
               {from} - {to}
             </strong>{" "}
-            dari <strong>{total}</strong> Karyawan Terdaftar
+            {t("showing", { from, to, total })}
           </span>
 
-          <nav aria-label="Halaman" className="flex items-center gap-1">
+          <nav aria-label={commonT("page")} className="flex items-center gap-1">
             {page > 1 ? (
               <Link href={buildUrl(q, page - 1)} className={navClass}>
-                <ChevronLeft aria-hidden="true" size={14} /> Sebelumnya
+                <ChevronLeft aria-hidden="true" size={14} /> {commonT("previous")}
               </Link>
             ) : (
               <span
                 aria-disabled="true"
                 className={`${navClass} text-ink-faint`}
               >
-                <ChevronLeft aria-hidden="true" size={14} /> Sebelumnya
+                <ChevronLeft aria-hidden="true" size={14} /> {commonT("previous")}
               </span>
             )}
 
@@ -320,14 +323,14 @@ export default function KaryawanTabel({
 
             {page < totalPages ? (
               <Link href={buildUrl(q, page + 1)} className={navClass}>
-                Selanjutnya <ChevronRight aria-hidden="true" size={14} />
+                {commonT("next")} <ChevronRight aria-hidden="true" size={14} />
               </Link>
             ) : (
               <span
                 aria-disabled="true"
                 className={`${navClass} text-ink-faint`}
               >
-                Selanjutnya <ChevronRight aria-hidden="true" size={14} />
+                {commonT("next")} <ChevronRight aria-hidden="true" size={14} />
               </span>
             )}
           </nav>

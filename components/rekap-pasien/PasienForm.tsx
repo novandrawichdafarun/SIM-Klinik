@@ -13,6 +13,7 @@ import {
 } from "@/types/rekap-pasien";
 import { formatTanggal, hitungUsia } from "@/utils/format";
 import { Field, inputCls } from "./FormBits";
+import { useTranslations } from "next-intl";
 
 const KOSONG = {
   namaLengkap: "",
@@ -92,6 +93,7 @@ function PilihanSegment({
 }
 
 export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
+  const t = useTranslations("Patient");
   const isEdit = pasien !== null;
   const [v, setV] = useState<Nilai>(() => dariPasien(pasien));
   const [domisiliSama, setDomisiliSama] = useState(
@@ -158,7 +160,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
         required={required}
         className={inputModalCls}
       >
-        <option value="">{required ? "Pilih" : "Tidak diisi"}</option>
+        <option value="">{required ? t("choose") : t("notFilled")}</option>
         {list.map((x) => (
           <option key={x} value={x}>
             {x}
@@ -188,7 +190,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
           </span>
           <div className="min-w-0 flex-1">
             <h1 id="judul-form-pasien" className="text-lg font-bold">
-              {isEdit ? "Edit Data Pasien" : "Tambah Pasien"}
+              {isEdit ? t("edit") : t("add")}
             </h1>
             {isEdit && pasien && (
               <p className="mt-1 text-[11px] leading-5 text-ink-3">
@@ -200,7 +202,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
           </div>
           <Link
             href={closeHref}
-            aria-label="Tutup form pasien"
+            aria-label={t("closeForm")}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-muted text-ink-2 hover:bg-surface-hover"
           >
             <X aria-hidden="true" size={17} />
@@ -211,9 +213,9 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
           <section className="rounded-xl border border-line bg-surface p-4 shadow-sm md:p-5">
             <h2 className="mb-3 flex items-center gap-2 text-sm font-bold">
               <ShieldCheck aria-hidden="true" size={16} className="text-accent-ink" />
-              Validasi Identitas Kependudukan (NIK Dukcapil)
+              {t("identityValidation")}
             </h2>
-            <Field label="Nomor Induk Kependudukan (NIK 16 digit)" htmlFor="NIK" required>
+            <Field label={t("identity16")} htmlFor="NIK" required>
               <div className="relative">
                 <input
                   id="NIK"
@@ -245,7 +247,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
           <section className="rounded-xl border border-line bg-surface p-4 shadow-sm md:p-5">
             <h2 className="mb-4 flex items-center gap-2 text-sm font-bold">
               <IdCard aria-hidden="true" size={16} className="text-accent-ink" />
-              Data Demografi Pasien
+              {t("demographics")}
             </h2>
             <div className="grid gap-4 md:grid-cols-3">
               {teks("namaLengkap", "Nama Lengkap (Sesuai KTP/KIA)", {
@@ -274,16 +276,16 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
                   </div>
                   {usia !== null && (
                     <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-1.5 text-xs font-semibold text-accent-ink">
-                      {usia} th
+                      {usia} {t("years")}
                     </span>
                   )}
                 </div>
               </Field>
               <PilihanSegment
-                label="Jenis Kelamin"
+                label={t("gender")}
                 pilihan={[
-                  { value: "L", label: "Laki-laki" },
-                  { value: "P", label: "Perempuan" },
+                  { value: "L", label: t("male") },
+                  { value: "P", label: t("female") },
                 ]}
                 aktif={v.jenisKelamin}
                 pilih={(value) => setV((prev) => ({ ...prev, jenisKelamin: value }))}
@@ -292,7 +294,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
               <div className="md:col-span-2">
                 <fieldset>
                   <legend className="mb-1 block text-xs font-semibold text-ink-2">
-                    Golongan Darah & Rhesus
+                    {t("bloodType")}
                   </legend>
                   <div className="flex flex-col gap-2">
                     <div className="grid grid-cols-4 gap-1 rounded-lg bg-surface-muted p-1">
@@ -345,19 +347,19 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
                   <input type="hidden" name="golonganDarah" value={v.golonganDarah} />
                 </fieldset>
               </div>
-              {pilih("statusPernikahan", "Status Pernikahan", STATUS_PERNIKAHAN)}
-              {pilih("agama", "Agama", AGAMA)}
-              {teks("pekerjaan", "Pekerjaan", { max: 100 })}
+              {pilih("statusPernikahan", t("maritalStatus"), STATUS_PERNIKAHAN)}
+              {pilih("agama", t("religion"), AGAMA)}
+              {teks("pekerjaan", t("occupation"), { max: 100 })}
             </div>
           </section>
 
           <section className="rounded-xl border border-line bg-surface p-4 shadow-sm md:p-5">
             <h2 className="mb-4 flex items-center gap-2 text-sm font-bold">
               <IdCard aria-hidden="true" size={16} className="text-accent-ink" />
-              Kontak & Alamat Domisili
+              {t("contactAddress")}
             </h2>
             <div className="grid gap-4 md:grid-cols-3">
-              <Field label="Nomor WhatsApp Pasien" htmlFor="noHp">
+              <Field label={t("whatsapp")} htmlFor="noHp">
                 <div className="flex h-10 overflow-hidden rounded-lg border border-transparent bg-surface-muted focus-within:border-emerald-500">
                   <span className="grid shrink-0 place-items-center border-r border-line px-3 text-sm font-semibold text-ink-2">
                     +62
@@ -383,7 +385,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
                   />
                 </div>
               </Field>
-              {teks("email", "Email Pasien (Untuk Pengiriman Invoice/Resume)", {
+              {teks("email", t("invoiceEmail"), {
                 type: "email",
                 max: 254,
               })}
@@ -401,7 +403,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
                   onChange={(e) => setDomisiliSama(e.target.checked)}
                   className="size-4 accent-chart"
                 />
-                Alamat domisili saat ini sama dengan alamat KTP
+                {t("sameAddress")}
               </label>
               {!domisiliSama &&
                 teks("alamatDomisili", "Alamat Domisili", {
@@ -414,15 +416,15 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
           <section className="rounded-xl border border-line bg-surface p-4 shadow-sm md:p-5">
             <h2 className="mb-4 flex items-center gap-2 text-sm font-bold">
               <ShieldCheck aria-hidden="true" size={16} className="text-accent-ink" />
-              Penjamin & Asuransi Kesehatan
+              {t("healthCoverage")}
             </h2>
             <div className="space-y-4">
               <PilihanSegment
-                label="Jenis Penjamin"
+                label={t("payerType")}
                 pilihan={[
                   { value: "BPJS Kesehatan (JKN)", label: "BPJS Kesehatan (JKN)" },
-                  { value: "Asuransi Swasta", label: "Asuransi Swasta" },
-                  { value: "Umum", label: "Umum / Tunai" },
+                  { value: "Asuransi Swasta", label: t("privateInsurance") },
+                  { value: "Umum", label: t("generalCash") },
                 ]}
                 aktif={v.jenisPenjamin}
                 pilih={(value) => setV((prev) => ({ ...prev, jenisPenjamin: value }))}
@@ -430,12 +432,12 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
               <input type="hidden" name="jenisPenjamin" value={v.jenisPenjamin} />
               {isBpjs && (
                 <div className="grid gap-4 md:grid-cols-2">
-                  {teks("noBpjs", "Nomor Kartu BPJS (13 Digit)", {
+                  {teks("noBpjs", t("bpjsCard"), {
                     required: true,
                     max: 13,
                     inputMode: "numeric",
                   })}
-                  {teks("fktpAsal", "Fasilitas Kesehatan Tingkat Pertama (FKTP Asal)", {
+                  {teks("fktpAsal", t("fktp"), {
                     required: true,
                     max: 150,
                     placeholder: "Kode · nama faskes",
@@ -451,7 +453,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
             href={closeHref}
             className="flex h-11 flex-1 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-semibold hover:bg-surface-hover md:flex-none"
           >
-            Batal
+            {t("cancel")}
           </Link>
           <button
             type="submit"
@@ -459,7 +461,7 @@ export default function PasienForm({ pasien }: { pasien: Pasien | null }) {
             className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-60 md:flex-none"
           >
             <Save aria-hidden="true" size={16} />
-            {isPending ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Pasien"}
+            {isPending ? t("saving") : isEdit ? t("saveChanges") : t("save")}
           </button>
         </footer>
       </div>

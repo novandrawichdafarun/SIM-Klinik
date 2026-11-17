@@ -2,19 +2,22 @@ import { Suspense } from "react";
 import AppShell from "@/components/layouts/AppShell";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import KinerjaContent from "@/components/kinerja-saya/KinerjaContent";
+import { useTranslations } from "next-intl";
 
 export const metadata = { title: "Kinerja Saya - ERM Klinik Pratama" };
 
 export default function KinerjaSayaPage({
   searchParams,
 }: PageProps<"/kinerja-saya">) {
+  const t = useTranslations("Pages");
+
   return (
     <AppShell>
       <main className="px-4 py-4.5 md:px-6 md:py-6">
         <Breadcrumb
           items={[
-            { label: "Beranda", href: "/dashboard" },
-            { label: "Kinerja Saya" },
+            { label: t("home"), href: "/dashboard" },
+            { label: t("myPerformance") },
           ]}
         />
         <Suspense

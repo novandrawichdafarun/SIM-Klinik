@@ -17,19 +17,20 @@ import {
   type PenggunaHakAkses,
 } from "@/types/hak-akses";
 import { formatTanggalWaktu, roleLabel } from "@/utils/format";
+import { useTranslations } from "next-intl";
 
-const ROLE_FILTERS: { value: UserRole | "semua"; label: string }[] = [
-  { value: "semua", label: "Semua" },
-  { value: "dokter", label: "Dokter" },
-  { value: "admin", label: "Admin" },
-  { value: "super_admin", label: "Super Admin" },
+const ROLE_FILTERS: { value: UserRole | "semua"; key: "all" | "doctor" | "admin" | "superAdmin" }[] = [
+  { value: "semua", key: "all" },
+  { value: "dokter", key: "doctor" },
+  { value: "admin", key: "admin" },
+  { value: "super_admin", key: "superAdmin" },
 ];
 
-const AKSI_LABEL: Record<AksiHakAkses, string> = {
-  lihat: "Lihat",
-  tambah: "Tambah",
-  ubah: "Ubah",
-  hapus: "Hapus",
+const AKSI_LABEL: Record<AksiHakAkses, "view" | "add" | "edit" | "delete"> = {
+  lihat: "view",
+  tambah: "add",
+  ubah: "edit",
+  hapus: "delete",
 };
 
 function hitungFiturAktif(matriks: MatriksHakAkses): number {
@@ -57,6 +58,7 @@ function DaftarPengguna({
   pengguna: PenggunaHakAkses[];
   selectedId: string | null;
 }) {
+  const t = useTranslations("Access");
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<UserRole | "semua">("semua");
 
@@ -75,25 +77,25 @@ function DaftarPengguna({
   return (
     <section className="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-sm">
       <header className="mb-3 flex items-center justify-between">
-        <h2 className="text-[15px] font-bold">Daftar Karyawan</h2>
-        <span className="text-xs text-ink-3">{pengguna.length} akun</span>
+        <h2 className="text-[15px] font-bold">{t("employeeList")}</h2>
+        <span className="text-xs text-ink-3">{pengguna.length} {t("accountCount")}</span>
       </header>
 
       <label className="mb-3 flex h-10 items-center gap-2 rounded-lg bg-surface-muted px-3">
         <Search aria-hidden="true" size={15} className="shrink-0 text-ink-2" />
-        <span className="sr-only">Cari karyawan</span>
+        <span className="sr-only">{t("search")}</span>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari nama atau NIP karyawan..."
+          placeholder={t("search")}
           className="w-full bg-transparent text-sm outline-none placeholder:text-ink-3"
         />
       </label>
 
       <div
         role="group"
-        aria-label="Filter role"
+        aria-label={t("filterRole")}
         className="mb-3 flex flex-wrap gap-1.5"
       >
         {ROLE_FILTERS.map((f) => (
@@ -108,7 +110,7 @@ function DaftarPengguna({
                 : "bg-surface-muted hover:bg-surface-hover"
             }`}
           >
-            {f.label}
+            {t(f.key)}
           </button>
         ))}
       </div>
@@ -145,10 +147,10 @@ function DaftarPengguna({
                         : "bg-surface-hover text-ink-2"
                     }`}
                   >
-                    {p.jumlahFiturAktif} fitur
+                    {p.jumlahFiturAktif} {t("featureCount")}
                   </span>
                   {!p.isActive && (
-                    <span className="text-[10px] text-ink-3">Nonaktif</span>
+                    <span className="text-[10px] text-ink-3">{t("inactive")}</span>
                   )}
                 </span>
               </Link>
@@ -157,13 +159,13 @@ function DaftarPengguna({
         })}
         {filtered.length === 0 && (
           <li className="py-6 text-center text-sm text-ink-3">
-            Tidak ada karyawan yang cocok.
+            {t("noMatch")}
           </li>
         )}
       </ul>
 
       <p className="mt-3 text-xs text-ink-3">
-        Menampilkan {filtered.length} dari {pengguna.length} akun
+        {t("showing", { shown: filtered.length, total: pengguna.length })}
       </p>
     </section>
   );
@@ -181,6 +183,7 @@ function MatriksEditor({
   detail: DetailHakAkses;
 }) {
   const router = useRouter();
+  const t = useTranslations("Access");
   const { pengguna } = detail;
   const isSuperAdmin = pengguna.role === "super_admin";
 
@@ -227,7 +230,7 @@ function MatriksEditor({
       toast.error(result.error);
       return;
     }
-    toast.success(result.message ?? "Hak akses berhasil disimpan.");
+    toast.success(result.message ?? t("save"));
     startTransition(() => router.refresh());
   }
 
@@ -243,7 +246,7 @@ function MatriksEditor({
             </span>
             {!pengguna.isActive && (
               <span className="rounded-full bg-neutral-soft px-2.5 py-0.5 text-[11px] font-semibold text-ink-2">
-                Akun nonaktif
+                {t("inactive")}
               </span>
             )}
           </h2>
@@ -259,11 +262,11 @@ function MatriksEditor({
         </div>
         <div className="w-full md:w-48">
           <p className="mb-1.5 text-right text-sm font-semibold">
-            {aktif} dari {fitur.length} fitur aktif
+            {t("activeOf", { active: aktif, total: fitur.length })}
           </p>
           <div
             role="meter"
-            aria-label="Fitur aktif"
+            aria-label={t("activeAccount")}
             aria-valuemin={0}
             aria-valuemax={fitur.length}
             aria-valuenow={aktif}
@@ -282,8 +285,7 @@ function MatriksEditor({
       {isSuperAdmin && (
         <p className="flex items-start gap-2 bg-accent-soft px-5 py-3 text-sm text-info-ink">
           <Info aria-hidden="true" size={16} className="mt-0.5 shrink-0" />
-          Super Admin (Pimpinan Klinik) selalu memiliki seluruh akses dan tidak
-          perlu diatur.
+          {t("superAdminInfo")}
         </p>
       )}
 
@@ -292,11 +294,11 @@ function MatriksEditor({
           <thead className="bg-surface-muted text-[10px] font-bold tracking-wide text-ink-2 uppercase">
             <tr className="h-10">
               <th scope="col" className="pl-5 text-left">
-                Fitur
+                {t("feature")}
               </th>
               {AKSI_HAK_AKSES.map((a) => (
                 <th key={a} scope="col" className="w-20 text-center">
-                  {AKSI_LABEL[a]}
+                  {t(AKSI_LABEL[a])}
                 </th>
               ))}
             </tr>
@@ -324,7 +326,7 @@ function MatriksEditor({
                       <span className="block font-semibold">{f.namaFitur}</span>
                       <span className="block text-xs text-ink-3">
                         {f.khususSuperAdmin
-                          ? "Terkunci: khusus Super Admin"
+                          ? t("lockedSuperAdmin")
                           : f.deskripsi}
                       </span>
                     </th>
@@ -332,7 +334,7 @@ function MatriksEditor({
                       <td key={a} className="text-center">
                         <input
                           type="checkbox"
-                          aria-label={`${AKSI_LABEL[a]} ${f.namaFitur}`}
+                          aria-label={`${t(AKSI_LABEL[a])} ${f.namaFitur}`}
                           checked={matriks[f.kodeFitur]?.[a] ?? false}
                           disabled={locked || isSaving}
                           onChange={(e) =>
@@ -355,14 +357,13 @@ function MatriksEditor({
           <Info aria-hidden="true" size={15} className="mt-0.5 shrink-0" />
           <div>
             <p className="font-semibold text-ink-2">
-              Perubahan langsung berlaku pada akses karyawan berikutnya.
+              {t("changesApply")}
             </p>
             {detail.terakhirDiubah && (
               <p>
-                Terakhir diubah{" "}
-                {formatTanggalWaktu(detail.terakhirDiubah.waktu)}
+                {t("lastChanged", { time: formatTanggalWaktu(detail.terakhirDiubah.waktu) })}
                 {detail.terakhirDiubah.oleh &&
-                  ` oleh ${detail.terakhirDiubah.oleh}`}
+                  ` ${t("by", { name: detail.terakhirDiubah.oleh })}`}
               </p>
             )}
           </div>
@@ -377,7 +378,7 @@ function MatriksEditor({
               }}
               className="h-10 rounded-lg bg-surface-hover px-5 text-sm font-semibold hover:bg-surface-hover disabled:opacity-50"
             >
-              Batalkan
+              {t("revert")}
             </button>
             <button
               type="button"
@@ -385,7 +386,7 @@ function MatriksEditor({
               onClick={handleSave}
               className="h-10 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-50"
             >
-              {isSaving ? "Menyimpan..." : "Simpan Hak Akses"}
+              {isSaving ? t("saving") : t("save")}
             </button>
           </div>
         )}
@@ -404,6 +405,7 @@ export default function HakAksesView({
   pengguna: PenggunaHakAkses[];
   detail: DetailHakAkses | null;
 }) {
+  const t = useTranslations("Access");
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[340px_1fr]">
       <DaftarPengguna
@@ -419,8 +421,7 @@ export default function HakAksesView({
         />
       ) : (
         <section className="rounded-xl border border-line bg-surface p-6 text-sm text-ink-3 shadow-sm">
-          Belum ada akun karyawan. Buat akun terlebih dahulu di menu Kelola
-          Akun.
+          {t("noAccounts")}
         </section>
       )}
     </div>

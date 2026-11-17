@@ -3,10 +3,11 @@ import MonthlyChart from "@/components/charts/MonthlyChart";
 import Card from "@/components/ui/Card";
 import type { KinerjaDokter, RatingDokterStats } from "@/types/kinerja";
 import { formatDesimal, formatTanggal } from "@/utils/format";
+import { useTranslations } from "next-intl";
 
-function Stars({ value, size = 14 }: { value: number; size?: number }) {
+function Stars({ value, size = 14, label }: { value: number; size?: number; label: string }) {
   return (
-    <span className="flex items-center gap-0.5" aria-label={`${value} dari 5 bintang`}>
+    <span className="flex items-center gap-0.5" aria-label={`${value} / 5 ${label}`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
@@ -60,8 +61,9 @@ function ratingDomain(rating: RatingDokterStats): [number, number] {
 }
 
 function LayananDitanganiCard({ kinerja }: { kinerja: KinerjaDokter }) {
+  const t = useTranslations("Employee");
   return (
-    <Card title="Layanan Ditangani">
+    <Card title={t("performanceServices")}>
       {kinerja.layananDitangani.length > 0 ? (
         <div className="space-y-3">
           {kinerja.layananDitangani.map((l) => (
@@ -74,20 +76,21 @@ function LayananDitanganiCard({ kinerja }: { kinerja: KinerjaDokter }) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-ink-3">Belum ada layanan ditangani pada periode ini.</p>
+        <p className="text-sm text-ink-3">{t("noServices")}</p>
       )}
     </Card>
   );
 }
 
 function PasienPerBulanCard({ kinerja }: { kinerja: KinerjaDokter }) {
+  const t = useTranslations("Employee");
   return (
-    <Card title="Pasien per Bulan">
+    <Card title={t("patientsPerMonth")}>
       <MonthlyChart
         type="bar"
         data={kinerja.pasienPerBulan}
-        label="Jumlah pasien ditangani per bulan"
-        emptyText="Belum ada pasien ditangani pada periode ini."
+        label={t("patientsPerMonthLabel")}
+        emptyText={t("noPatients")}
       />
     </Card>
   );
@@ -105,16 +108,17 @@ export default function KinerjaStatistik({
   rating: RatingDokterStats | null;
   kinerja: KinerjaDokter;
 }) {
+  const t = useTranslations("Employee");
   if (!rating) {
     return (
       <div className="space-y-5">
         <div className="grid grid-cols-2 gap-4">
           <StatTile
-            label="Pasien ditangani"
+            label={t("patientsHandled")}
             value={kinerja.pasienDitangani.toLocaleString("id-ID")}
           />
           <StatTile
-            label="Jenis layanan"
+            label={t("serviceTypes")}
             value={kinerja.layananDitangani.length.toLocaleString("id-ID")}
           />
         </div>
@@ -135,31 +139,31 @@ export default function KinerjaStatistik({
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
-          label="Rating"
+          label={t("rating")}
           value={rating.rataRata !== null ? `${formatDesimal(rating.rataRata)} / 5` : "–"}
         />
-        <StatTile label="Jumlah ulasan" value={rating.jumlahUlasan.toLocaleString("id-ID")} />
+        <StatTile label={t("reviews")} value={rating.jumlahUlasan.toLocaleString("id-ID")} />
         <StatTile
-          label="Pasien ditangani"
+          label={t("patientsHandled")}
           value={kinerja.pasienDitangani.toLocaleString("id-ID")}
         />
-        <StatTile label="Tingkat ulasan" value={tingkatUlasan} />
+        <StatTile label={t("reviewRate")} value={tingkatUlasan} />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card title="Rating per Bulan">
+        <Card title={t("ratingPerMonth")}>
           <MonthlyChart
             type="line"
             data={rating.ratingPerBulan}
-            label="Rata-rata rating per bulan"
+            label={t("ratingAveragePerMonth")}
             decimals={1}
             yDomain={ratingDomain(rating)}
-            emptyText="Belum ada rating pada periode ini."
+            emptyText={t("noRatingPeriod")}
           />
         </Card>
         <PasienPerBulanCard kinerja={kinerja} />
 
-        <Card title="Distribusi Rating">
+        <Card title={t("ratingDistribution")}>
           {rating.jumlahUlasan > 0 ? (
             <div className="space-y-2.5">
               {[5, 4, 3, 2, 1].map((bintang) => (
@@ -169,7 +173,7 @@ export default function KinerjaStatistik({
                     <span className="flex items-center gap-1">
                       {bintang}
                       <Star aria-hidden="true" size={13} className="fill-chart text-chart" />
-                      <span className="sr-only">bintang</span>
+                      <span className="sr-only">{t("star")}</span>
                     </span>
                   }
                   value={rating.distribusi[bintang - 1]}
@@ -178,14 +182,14 @@ export default function KinerjaStatistik({
               ))}
             </div>
           ) : (
-            <p className="text-sm text-ink-3">Belum ada rating pada periode ini.</p>
+            <p className="text-sm text-ink-3">{t("noRatingPeriod")}</p>
           )}
         </Card>
 
         <LayananDitanganiCard kinerja={kinerja} />
       </div>
 
-      <Card title="Ulasan Terbaru">
+      <Card title={t("recentReviews")}>
         {rating.ulasanTerbaru.length > 0 ? (
           <ul className="divide-y divide-line">
             {rating.ulasanTerbaru.map((u) => (
@@ -193,14 +197,14 @@ export default function KinerjaStatistik({
                 key={u.idRating}
                 className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-center sm:gap-4"
               >
-                <Stars value={u.nilai} />
+                <Stars value={u.nilai} label={t("star")} />
                 <p className="flex-1">{u.ulasan}</p>
                 <time className="text-xs text-ink-3">{formatTanggal(u.tanggal)}</time>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-ink-3">Belum ada ulasan dari pengunjung pada periode ini.</p>
+          <p className="text-sm text-ink-3">{t("noVisitorReviews")}</p>
         )}
       </Card>
     </div>
