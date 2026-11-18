@@ -69,8 +69,8 @@ export async function getKeuanganListService(
         updated_at: String(row.updated_at),
       })),
     };
-  } catch (error) {
-    return handleServiceError(error, "Gagal mengambil data keuangan.");
+  } catch (e) {
+    return handleServiceError(e, "Gagal mengambil data keuangan.");
   }
 }
 
@@ -118,8 +118,8 @@ export async function getKeuanganByIdService(
         updated_at: String(row.updated_at),
       },
     };
-  } catch (error) {
-    return handleServiceError(error, "Gagal mengambil data keuangan.");
+  } catch (e) {
+    return handleServiceError(e, "Gagal mengambil data keuangan.");
   }
 }
 
@@ -147,8 +147,8 @@ export async function createKeuanganService(
       data: { idTransaksi: result.insertId },
       message: "Data keuangan berhasil ditambahkan.",
     };
-  } catch (error) {
-    return handleServiceError(error, "Gagal menambahkan data keuangan.");
+  } catch (e) {
+    return handleServiceError(e, "Gagal menambahkan data keuangan.");
   }
 }
 
@@ -183,7 +183,23 @@ export async function updateKeuanganService(
       data: { idTransaksi },
       message: "Data keuangan berhasil diperbarui.",
     };
-  } catch (error) {
-    return handleServiceError(error, "Gagal memperbarui data keuangan.");
+  } catch (e) {
+    return handleServiceError(e, "Gagal memperbarui data keuangan.");
+  }
+}
+
+export async function deleteKeuanganService(
+  idTransaksi: number,
+): Promise<ActionResponse> {
+  try {
+    const [result] = await getMySQLPool().execute<ResultSetHeader>(
+      "DELETE FROM keuangan WHERE idTransaksi = ?",
+      [idTransaksi],
+    );
+    return result.affectedRows
+      ? { success: true, message: "Data keuangan berhasil dihapus." }
+      : { success: false, error: "Data keuangan tidak ditemukan." };
+  } catch (e) {
+    return handleServiceError(e, "Gagal menghapus data keuangan.");
   }
 }

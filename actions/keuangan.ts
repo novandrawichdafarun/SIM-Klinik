@@ -5,6 +5,7 @@ import { setFlash } from "@/libs/flash";
 import { keuanganSchema } from "@/schemas/keuangan.schema";
 import {
   createKeuanganService,
+  deleteKeuanganService,
   getKeuanganListService,
   updateKeuanganService,
 } from "@/services/keuangan.service";
@@ -50,4 +51,15 @@ export async function saveKeuanganAction(
       : "Data keuangan berhasil diperbarui.",
   );
   redirect("/keuangan");
+}
+
+export async function deleteKeuanganAction(
+  idTransaksi: number,
+): Promise<ActionResponse> {
+  try {
+    await requirePermission("arus_kas", "hapus");
+    return await deleteKeuanganService(idTransaksi);
+  } catch (error) {
+    return handleActionError(error, "Gagal menghapus data keuangan.");
+  }
 }

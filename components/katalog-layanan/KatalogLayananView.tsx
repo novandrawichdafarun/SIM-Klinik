@@ -59,11 +59,17 @@ export default function KatalogLayananView({
           />
         </label>
         <div className="flex flex-wrap gap-2">
-          {[{ value: "Semua", label: t("all") }, { value: "Poli Umum", label: t("generalClinic") }, { value: "Poli Gigi", label: t("dentalClinic") }].map(({ value, label }) => (
+          {[
+            { value: "Semua", label: t("all") },
+            { value: "Poli Umum", label: t("generalClinic") },
+            { value: "Poli Gigi", label: t("dentalClinic") },
+          ].map(({ value, label }) => (
             <button
               key={value}
               onClick={() =>
-                router.push(`/katalog-layanan?poli=${encodeURIComponent(value)}`)
+                router.push(
+                  `/katalog-layanan?poli=${encodeURIComponent(value)}`,
+                )
               }
               className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
                 poli === value && !(value === "Semua" && discount)

@@ -541,7 +541,8 @@
     "description": "Keterangan",
     "noMatch": "Tidak ada transaksi yang cocok.",
     "actions": "Aksi",
-    "edit": "Ubah transaksi {id}"
+    "edit": "Ubah transaksi {id}",
+    "delete": "Hapus transaksi {id}"
   },
   "Report": {
     "system": "Sistem Informasi Klinik",

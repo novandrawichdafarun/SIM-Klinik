@@ -7,6 +7,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Plus } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import LanguageSwitcher from "@/components/language/LanguageSwitcher";
 
 export default function Login() {
   const t = useTranslations("Login");
@@ -39,20 +40,24 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="z-50 sticky top-0 flex h-17.5 shrink-0 items-center border-b border-foreground/5 bg-surface/80 px-5 shadow-low backdrop-blur md:h-13 md:px-6">
-        <div className="mr-2 flex size-9 items-center justify-center rounded-lg bg-primary text-white">
-          {/* Ikon logo klinik */}
-          <Plus aria-hidden="true" size={22} strokeWidth={2.5} />
+      <header className="z-50 flex h-16.5 shrink-0 items-center justify-between border-b border-line bg-surface px-4 lg:px-6">
+        <div className="flex items-center">
+          <div className="mr-2 flex size-9 items-center justify-center rounded-lg bg-primary text-white">
+            <Plus aria-hidden="true" size={22} strokeWidth={2.5} />
+          </div>
+
+          <div className="leading-tight">
+            <p className="text-sm font-bold text-foreground">KlinikPulse SIM</p>
+            <p className="text-[9px] font-medium tracking-wide text-foreground/65">
+              {t("portalLabel")}
+            </p>
+          </div>
         </div>
 
-        <div className="leading-tight">
-          <p className="text-sm font-bold text-foreground">KlinikPulse SIM</p>
-          <p className="text-[9px] font-medium tracking-wide text-foreground/65">
-            {t("portalLabel")}
-          </p>
+        <div className="flex items-center gap-3">
+          <LanguageSwitcher />
+          <ThemeToggle />
         </div>
-
-        <ThemeToggle className="ml-auto" />
       </header>
 
       <main
@@ -72,9 +77,7 @@ export default function Login() {
           >
             {t("title")}
           </h1>
-          <p className="mt-1 text-sm text-foreground/70">
-            {t("description")}
-          </p>
+          <p className="mt-1 text-sm text-foreground/70">{t("description")}</p>
 
           <form className="mt-5 space-y-3" action={handleSubmit}>
             <div>
@@ -121,9 +124,7 @@ export default function Login() {
                   onClick={() => setShowPassword((v) => !v)}
                   className="shrink-0"
                   aria-label={
-                    showPassword
-                      ? t("hidePassword")
-                      : t("showPassword")
+                    showPassword ? t("hidePassword") : t("showPassword")
                   }
                 >
                   {showPassword ? (
@@ -184,8 +185,6 @@ export default function Login() {
           </form>
         </section>
       </main>
-
-
     </div>
   );
 }

@@ -541,7 +541,8 @@
     "description": "Description",
     "noMatch": "No matching transactions.",
     "actions": "Actions",
-    "edit": "Edit transaction {id}"
+    "edit": "Edit transaction {id}",
+    "delete": "Delete transaction {id}"
   },
   "Report": {
     "system": "Clinic Information System",

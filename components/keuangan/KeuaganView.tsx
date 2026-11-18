@@ -1,10 +1,13 @@
 "use client";
 import { Keuangan } from "@/types/keuangan";
-import { Pencil, Plus, Search } from "lucide-react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { konfirmasi } from "../feedback/konfirmasi";
+import { toast } from "../feedback/toast";
+import { deleteKeuanganAction } from "@/actions/keuangan";
 
 const money = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
@@ -27,6 +30,23 @@ export default function KeuanganView({
         `/keuangan?q=${encodeURIComponent(query)}&jenisTransaksi=${encodeURIComponent(jenisTransaksi)}`,
       ),
     );
+
+  const remove = async (item: Keuangan) => {
+    const setuju = await konfirmasi({
+      judul: `Hapus transaksi ${item.idTransaksi}?`,
+      pesan: t("deleteMessage"),
+      teksYa: t("deleteConfirm"),
+      tipe: "bahaya",
+    });
+
+    if (!setuju) return;
+    const r = await deleteKeuanganAction(item.idTransaksi);
+    if (!r.success) toast.error(r.error);
+    else {
+      toast.success(t("deleted", { id: item.idTransaksi }));
+      router.refresh();
+    }
+  };
 
   return (
     <>
@@ -88,9 +108,7 @@ export default function KeuanganView({
                 <th>{t("amount")}</th>
                 <th>{t("transactionType")}</th>
                 <th>{t("description")}</th>
-                <th className="pr-4 text-right">
-                  <span className="sr-only">{t("actions")}</span>
-                </th>
+                <th className="pr-4 text-center">{t("actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -123,14 +141,24 @@ export default function KeuanganView({
                       : "-"}
                   </td>
                   <td className="pr-4 text-right">
-                    <Link
-                      href={`/keuangan/${i.idTransaksi}/ubah`}
-                      aria-label={t("edit", { id: i.idTransaksi })}
-                      title={t("edit", { id: i.idTransaksi })}
-                      className="inline-grid size-8 place-items-center rounded-lg border border-line hover:bg-surface-hover"
-                    >
-                      <Pencil aria-hidden="true" size={14} />
-                    </Link>
+                    <div className="flex justify-center gap-2">
+                      <Link
+                        href={`/keuangan/${i.idTransaksi}/ubah`}
+                        aria-label={t("edit", { id: i.idTransaksi })}
+                        title={t("edit", { id: i.idTransaksi })}
+                        className="grid size-8 place-items-center rounded-lg border border-line"
+                      >
+                        <Pencil aria-hidden="true" size={14} />
+                      </Link>
+                      <button
+                        onClick={() => remove(i)}
+                        aria-label={t("delete", { id: i.idTransaksi })}
+                        title={t("delete", { id: i.idTransaksi })}
+                        className="grid size-8 place-items-center rounded-lg border border-danger-line bg-danger-soft text-danger-ink"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
