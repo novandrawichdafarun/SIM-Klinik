@@ -1,6 +1,6 @@
 "use client";
 import { Keuangan } from "@/types/keuangan";
-import { Plus, Search } from "lucide-react";
+import { Pencil, Plus, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
@@ -88,6 +88,9 @@ export default function KeuanganView({
                 <th>{t("amount")}</th>
                 <th>{t("transactionType")}</th>
                 <th>{t("description")}</th>
+                <th className="pr-4 text-right">
+                  <span className="sr-only">{t("actions")}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -118,6 +121,16 @@ export default function KeuanganView({
                     i.deskripsi.trim().toLowerCase() !== "null"
                       ? i.deskripsi
                       : "-"}
+                  </td>
+                  <td className="pr-4 text-right">
+                    <Link
+                      href={`/keuangan/${i.idTransaksi}/ubah`}
+                      aria-label={t("edit", { id: i.idTransaksi })}
+                      title={t("edit", { id: i.idTransaksi })}
+                      className="inline-grid size-8 place-items-center rounded-lg border border-line hover:bg-surface-hover"
+                    >
+                      <Pencil aria-hidden="true" size={14} />
+                    </Link>
                   </td>
                 </tr>
               ))}

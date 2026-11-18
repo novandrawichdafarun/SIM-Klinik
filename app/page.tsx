@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Footer from "@/components/layouts/Footer";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Plus } from "lucide-react";
-import Image from "next/image";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useTranslations } from "next-intl";
 
@@ -145,12 +144,12 @@ export default function Login() {
                 />
                 {t("remember")}
               </label>
-              <a
-                href="#"
+              <Link
+                href="/lupa-password"
                 className="shrink-0 font-semibold text-accent-ink hover:underline"
               >
                 {t("forgotPassword")}
-              </a>
+              </Link>
             </div>
 
             {errorMessage && (
@@ -183,50 +182,10 @@ export default function Login() {
               {isLoading ? t("submitting") : t("submit")}
             </button>
           </form>
-
-          <div className="my-5 flex items-center gap-3">
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-[9px] font-semibold tracking-widest text-foreground/65">
-              {t("alternativeVerification")}
-            </span>
-            <span className="h-px flex-1 bg-line" />
-          </div>
-
-          <button
-            type="button"
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface-muted px-3 text-xs font-semibold transition hover:bg-surface-hover"
-          >
-            {/* Ikon SSO (pengganti huruf G) */}
-            <Image
-              src="https://www.vectorlogo.zone/logos/google/google-icon.svg"
-              alt="Google"
-              width={16}
-              height={16}
-            />
-            {t("google")}
-          </button>
         </section>
-
-        <p className="relative z-10 mt-4 flex items-center gap-1.5 text-xs text-foreground/75">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            className="size-4"
-          >
-            <path
-              d="M4 13v-2a8 8 0 0 1 16 0v2m-16 0v4h4v-6H4m16 2v4h-4v-6h4m-4 4c0 2-1.5 3-4 3"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          {t("accountHelp")}
-        </p>
       </main>
 
-      <Footer />
+
     </div>
   );
 }

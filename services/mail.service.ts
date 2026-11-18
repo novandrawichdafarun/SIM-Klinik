@@ -2,14 +2,19 @@ import { handleServiceError } from "@/utils/error";
 import { transporter } from "../libs/mailer";
 import { SendOtpEmailParams } from "@/types/mail";
 import path from "path";
+import { existsSync } from "fs";
+
+/** Identitas aplikasi di email; warna mengikuti palet aplikasi */
+const NAMA_APLIKASI = "KlinikPulse SIM";
+const NAMA_KLINIK = "Klinik Pratama Unusa";
 
 const BRAND_COLORS = {
-  primary: "#349f76",
-  dark: "#1c684d",
-  darker: "#164536",
-  light: "#daf3e6",
-  lightest: "#f0faf5",
-  text: "#0f2a20",
+  primary: "#00a352", // Primary #00C063 sedikit digelapkan agar teks putih tetap terbaca
+  dark: "#075b38",
+  darker: "#043d25",
+  light: "#d3f5e5",
+  lightest: "#fbf7f1", // Background palet
+  text: "#120b24", // Foreground palet
   textMuted: "#6b7280",
   border: "#e5e7eb",
   warning: "#f59e0b",
@@ -19,9 +24,11 @@ const BRAND_COLORS = {
 export const sendOtpEmail = async (params: SendOtpEmailParams) => {
   const { to, otpCode, subject = "Kode OTP Lupa Password Akun Anda" } = params;
 
-  const fromAddress = process.env.MAIL_FROM_ADDRESS || "noreply@nutbcare.com";
-  const fromName = process.env.MAIL_FROM_NAME || "NU-TBCARE";
+  const fromAddress = process.env.MAIL_FROM_ADDRESS || "noreply@klinikpulse.local";
+  const fromName = process.env.MAIL_FROM_NAME || NAMA_APLIKASI;
   const logoPath = path.join(process.cwd(), "public", "logo.png");
+  // Logo opsional: kalau public/logo.png tidak ada, email tetap terkirim tanpa gambar logo
+  const adaLogo = existsSync(logoPath);
 
   const mailOptions = {
     from: '"' + fromName + '" <' + fromAddress + ">",
@@ -62,12 +69,16 @@ export const sendOtpEmail = async (params: SendOtpEmailParams) => {
                     <td align="center">
                       <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                         <tr>
-                          <td valign="middle" style="padding-right: 16px;">
+                          ${
+                            adaLogo
+                              ? `<td valign="middle" style="padding-right: 16px;">
                             <img src="cid:logoAplikasi" alt="Logo Aplikasi" width="100" style="width: 100px; height: auto; display: block; border: 0;" />
-                          </td>
+                          </td>`
+                              : ""
+                          }
                           <td valign="middle" style="text-align: left;">
-                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.3px;">NU-TBCARE</h1>
-                            <p style="margin: 4px 0 0 0; color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 500;">Sistem Informasi Tuberkulosis</p>
+                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.3px;">${NAMA_APLIKASI}</h1>
+                            <p style="margin: 4px 0 0 0; color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 500;">${NAMA_KLINIK}</p>
                           </td>
                         </tr>
                       </table>
@@ -101,7 +112,7 @@ export const sendOtpEmail = async (params: SendOtpEmailParams) => {
                 <!-- Security Instruction -->
                 <div style="background-color: #f3f4f6; border-radius: 8px; padding: 16px; border-left: 3px solid ${BRAND_COLORS.primary}; margin: 32px 0;">
                   <p style="margin: 0; color: ${BRAND_COLORS.text}; font-size: 14px; line-height: 1.6;">
-                    <strong>🔒 Jangan bagikan kode ini</strong> kepada siapapun. Tim NU-TBCARE tidak akan pernah meminta kode OTP Anda melalui email atau telepon.
+                    <strong>🔒 Jangan bagikan kode ini</strong> kepada siapapun. Tim ${NAMA_KLINIK} tidak akan pernah meminta kode OTP Anda melalui email atau telepon.
                   </p>
                 </div>
 
@@ -119,14 +130,14 @@ export const sendOtpEmail = async (params: SendOtpEmailParams) => {
                 <p style="margin: 0 0 12px 0; color: ${BRAND_COLORS.textMuted}; font-size: 14px; font-weight: 600;">Butuh Bantuan?</p>
                 <p style="margin: 0; color: ${BRAND_COLORS.textMuted}; font-size: 13px; line-height: 1.6;">
                   Hubungi tim support kami:<br/>
-                  <a href="mailto:nutbcare@gmail.com" style="color: ${BRAND_COLORS.primary}; text-decoration: none; font-weight: 600;">nutbcare@gmail.com</a>
+                  <a href="mailto:${fromAddress}" style="color: ${BRAND_COLORS.primary}; text-decoration: none; font-weight: 600;">${fromAddress}</a>
                 </p>
               </div>
 
               <!-- Footer Section -->
               <div class="footer" style="background-color: ${BRAND_COLORS.dark}; padding: 28px 32px; text-align: center; border-top: 1px solid ${BRAND_COLORS.primary};">
                 <p style="margin: 0 0 8px 0; color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 500;">
-                  © 2026 NU-TBCARE. Semua hak dilindungi.
+                  © ${new Date().getFullYear()} ${NAMA_KLINIK} · ${NAMA_APLIKASI}. Semua hak dilindungi.
                 </p>
                 <p style="margin: 8px 0 0 0; color: rgba(255,255,255,0.75); font-size: 12px;">
                   Email dikirim ke: <strong>${to}</strong>
@@ -142,13 +153,15 @@ export const sendOtpEmail = async (params: SendOtpEmailParams) => {
         </body>
       </html>
     `,
-    attachments: [
-      {
-        filename: "logo.png",
-        path: logoPath,
-        cid: "logoAplikasi",
-      },
-    ],
+    attachments: adaLogo
+      ? [
+          {
+            filename: "logo.png",
+            path: logoPath,
+            cid: "logoAplikasi",
+          },
+        ]
+      : [],
   };
 
   try {

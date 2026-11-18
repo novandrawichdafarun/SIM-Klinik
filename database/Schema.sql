@@ -42,16 +42,18 @@ CREATE TABLE `users` (
     CHECK (`role` IN ('super_admin', 'admin', 'dokter'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Kode OTP lupa kata sandi (dipakai services/auth.service.ts).
+-- OTP 6 digit disimpan sebagai hash bcrypt (60 karakter) & berlaku 5 menit.
 CREATE TABLE `password_resets` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `id_user` CHAR(36) NOT NULL,
-  `token_hash` CHAR(64) NOT NULL COMMENT 'Hash token reset',
+  `email` VARCHAR(254) NOT NULL COMMENT 'Email akun yang meminta reset',
+  `token` VARCHAR(255) NOT NULL COMMENT 'Hash bcrypt kode OTP',
   `expires_at` TIMESTAMP NOT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_password_resets_user_expiry` (`id_user`, `expires_at`),
-  CONSTRAINT `fk_password_resets_user`
-    FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE
+  KEY `idx_password_resets_email_expiry` (`email`, `expires_at`),
+  CONSTRAINT `fk_password_resets_email`
+    FOREIGN KEY (`email`) REFERENCES `users` (`email`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `user_sessions` (
