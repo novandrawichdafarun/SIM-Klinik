@@ -9,7 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/turbopack": "^4",
+    "@types/node": "^20.19.43",
     "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "bcryptjs": "^3.0.3",
     "lucide-react": "^1.70.0",
     "mysql2": "^3.24.6",
@@ -20,13 +25,9 @@
     "nodemailer": "^7.0.13",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "zod": "^4.6.7",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20.19.43",
-    "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "eslint": "^9",
