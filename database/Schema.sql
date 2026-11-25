@@ -139,6 +139,7 @@ CREATE TABLE `layanan` (
   `namaLayanan` VARCHAR(100) NOT NULL,
   `kategori` VARCHAR(50) NOT NULL DEFAULT 'Umum',
   `tarif` DECIMAL(15,2) NOT NULL DEFAULT 0,
+  `hargaModal` DECIMAL(15,2) NOT NULL DEFAULT 0,
   `deskripsi` VARCHAR(1000) NULL,
   `statusAktif` BOOLEAN NOT NULL DEFAULT TRUE,
   `porsiDokter` DECIMAL(5,2) NOT NULL,
@@ -163,6 +164,7 @@ CREATE TABLE `layanan` (
   CONSTRAINT `chk_layanan_diskon`
     CHECK (`diskon` BETWEEN 0 AND 100),
   CONSTRAINT `chk_layanan_tarif` CHECK (`tarif` >= 0),
+  CONSTRAINT `chk_layanan_harga_modal` CHECK (`hargaModal` >= 0),
   CONSTRAINT `chk_layanan_nilai_diskon` CHECK (`nilaiDiskon` BETWEEN 0 AND 100),
   CONSTRAINT `chk_layanan_periode_diskon`
     CHECK (`mulaiDiskon` IS NULL OR `selesaiDiskon` IS NULL OR `mulaiDiskon` <= `selesaiDiskon`)

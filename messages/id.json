@@ -500,6 +500,7 @@
     "service": "Layanan",
     "category": "Kategori",
     "rate": "Tarif",
+    "costPrice": "Harga modal",
     "discount": "Diskon",
     "status": "Status",
     "actions": "Aksi",
@@ -770,6 +771,7 @@
     "eligibility": "Jabatan Anda tidak termasuk penerima jasa pelayanan (hanya dokter dan perawat), sehingga tindakan tidak dihitung."
   },
   "Rates": {
+    "all": "Semua",
     "unconfigured": "Belum diatur",
     "serviceSplit": "Pembagian Jasa · {service}",
     "details": "{code} · {clinic} · Biaya {amount}",

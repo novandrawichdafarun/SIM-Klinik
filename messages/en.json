@@ -500,6 +500,7 @@
     "service": "Service",
     "category": "Category",
     "rate": "Rate",
+    "costPrice": "Cost price",
     "discount": "Discount",
     "status": "Status",
     "actions": "Actions",
@@ -770,6 +771,7 @@
     "eligibility": "Your position is not eligible for service fees (only doctors and nurses), so procedures are not calculated."
   },
   "Rates": {
+    "all": "All",
     "unconfigured": "Not configured",
     "serviceSplit": "Service fee split · {service}",
     "details": "{code} · {clinic} · Cost {amount}",
