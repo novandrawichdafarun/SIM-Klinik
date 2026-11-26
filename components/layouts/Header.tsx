@@ -85,7 +85,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
       </button>
 
       <div className="ml-3 mr-auto lg:hidden">
-        <Brand compact />
+        <Brand />
       </div>
 
       <div className="flex items-center gap-3 lg:gap-4">

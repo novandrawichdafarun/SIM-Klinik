@@ -27,8 +27,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <link rel="icon" href="/logo.png" />
-      <link rel="apple-touch-icon" href="/logo.png" />
+      <link rel="icon" href="/ikon-aplikasi.svg" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <body className="min-h-full flex flex-col">
         <Suspense fallback={null}>
           <IntlProvider>
