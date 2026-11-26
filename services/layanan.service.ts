@@ -19,6 +19,7 @@ function map(row: RowDataPacket): Layanan {
     poli: row.namaPoli,
     category: row.kategori,
     price: Number(row.tarif),
+    costPrice: Number(row.hargaModal),
     description: row.deskripsi ?? "",
     active: row.statusAktif,
     discount: {
@@ -81,6 +82,7 @@ const params = (d: LayananInput) => [
   d.namaLayanan,
   d.kategori,
   d.tarif,
+  d.hargaModal,
   d.deskripsi || null,
   d.statusAktif,
   d.diskonAktif,
@@ -98,7 +100,7 @@ export async function createLayananService(
     // lalu UPDATE ke LYN-xxx dalam satu transaksi (trigger DB mengizinkan perubahan dari TMP-).
     await mysqlTransaction(async (conn) => {
       const [result] = await conn.execute<ResultSetHeader>(
-        "INSERT INTO layanan (kodeLayanan,idPoli,namaLayanan,kategori,tarif,deskripsi,statusAktif,diskonAktif,namaEvent,nilaiDiskon,mulaiDiskon,selesaiDiskon,porsiDokter,diskon) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,?)",
+        "INSERT INTO layanan (kodeLayanan,idPoli,namaLayanan,kategori,tarif,hargaModal,deskripsi,statusAktif,diskonAktif,namaEvent,nilaiDiskon,mulaiDiskon,selesaiDiskon,porsiDokter,diskon) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)",
         [`TMP-${randomBytes(8).toString("hex")}`, ...params(d)],
       );
       await conn.execute(
@@ -117,7 +119,7 @@ export async function updateLayananService(
 ): Promise<ActionResponse> {
   try {
     await getMySQLPool().execute(
-      "UPDATE layanan SET idPoli=?,namaLayanan=?,kategori=?,tarif=?,deskripsi=?,statusAktif=?,diskonAktif=?,namaEvent=?,nilaiDiskon=?,mulaiDiskon=?,selesaiDiskon=?,diskon=? WHERE idLayanan=?",
+      "UPDATE layanan SET idPoli=?,namaLayanan=?,kategori=?,tarif=?,hargaModal=?,deskripsi=?,statusAktif=?,diskonAktif=?,namaEvent=?,nilaiDiskon=?,mulaiDiskon=?,selesaiDiskon=?,diskon=? WHERE idLayanan=?",
       [...params(d), id],
     );
     return { success: true, message: "Layanan berhasil diperbarui." };

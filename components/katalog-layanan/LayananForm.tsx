@@ -15,6 +15,7 @@ const empty: Layanan = {
   poli: "Poli Umum",
   category: "Pemeriksaan",
   price: 0,
+  costPrice: 0,
   description: "",
   active: true,
   discount: {
@@ -110,6 +111,27 @@ export default function LayananForm({
                 onChange={(e) => set("price", Number(e.target.value))}
                 className={input}
               />,
+            ],
+            [
+              t("costPrice"),
+              <div key="costPrice" className="relative">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2.5 left-3 text-xs text-ink-3"
+                >
+                  Rp
+                </span>
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputMode="numeric"
+                  value={f.costPrice ?? ""}
+                  onChange={(e) => set("costPrice", Number(e.target.value))}
+                  className={`${input} pl-10`}
+                />
+              </div>,
             ],
           ].map(([label, control]) => (
             <label key={String(label)}>
@@ -248,6 +270,7 @@ export default function LayananForm({
       <input type="hidden" name="idPoli" value={f.poliId} />
       <input type="hidden" name="kategori" value={f.category} />
       <input type="hidden" name="tarif" value={f.price} />
+      <input type="hidden" name="hargaModal" value={f.costPrice} />
       <input type="hidden" name="statusAktif" value={f.active ? "1" : "0"} />
       <input
         type="hidden"

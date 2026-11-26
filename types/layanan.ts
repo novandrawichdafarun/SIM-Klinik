@@ -15,6 +15,7 @@ export type Layanan = {
   poli: string;
   category: string;
   price: number;
+  costPrice: number;
   description: string;
   active: boolean;
   discount: ServiceDiscount;

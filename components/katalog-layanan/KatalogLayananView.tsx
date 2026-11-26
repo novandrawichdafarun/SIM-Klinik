@@ -112,6 +112,7 @@ export default function KatalogLayananView({
                 <th>{t("clinicType")}</th>
                 <th>{t("category")}</th>
                 <th>{t("rate")}</th>
+                <th>{t("costPrice")}</th>
                 <th>{t("discount")}</th>
                 <th>{t("status")}</th>
                 <th className="pr-4 text-center">{t("actions")}</th>
@@ -129,6 +130,7 @@ export default function KatalogLayananView({
                   <td>{i.poli}</td>
                   <td>{i.category}</td>
                   <td>{money(i.price)}</td>
+                  <td>{money(i.costPrice)}</td>
                   <td>
                     {i.discount.enabled ? (
                       <span className="rounded-full bg-accent-soft px-2 py-1 text-[10px] text-accent-ink">
@@ -164,7 +166,7 @@ export default function KatalogLayananView({
               ))}
               {!items.length && (
                 <tr>
-                  <td colSpan={7} className="h-24 text-center text-ink-3">
+                  <td colSpan={8} className="h-24 text-center text-ink-3">
                     {t("noMatch")}
                   </td>
                 </tr>
