@@ -889,5 +889,14 @@
       "selesai": "Selesai",
       "batal": "Batal"
     }
+  },
+  "DemoAccounts": {
+    "title": "Akun Demo",
+    "description": "Pilih akun demo untuk mengisi email dan kata sandi secara otomatis.",
+    "roleSuperAdmin": "Role Super Admin",
+    "roleAdmin": "Role Admin",
+    "roleDokter": "Role Dokter",
+    "fillAccount": "Isi Akun",
+    "password": "Kata Sandi"
   }
 }

@@ -3,18 +3,24 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ThemeToggle from "@/components/theme/ThemeToggle";
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Plus } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import LanguageSwitcher from "@/components/language/LanguageSwitcher";
 import Brand from "@/components/assets/Brand";
+import DemoAccounts from "@/components/auth/DemoAccounts";
+
+// Kata sandi bersama semua akun demo (isi lewat .env.local, jangan di-commit)
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "";
 
 export default function Login() {
   const t = useTranslations("Login");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [emailValue, setEmailValue] = useState("");
+  const [passwordValue, setPasswordValue] = useState("");
   const router = useRouter();
 
   const handleSubmit = async (formData: FormData) => {
@@ -87,6 +93,8 @@ export default function Login() {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  value={emailValue}
+                  onChange={(e) => setEmailValue(e.target.value)}
                   placeholder={t("emailPlaceholder")}
                   className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-foreground/40"
                 />
@@ -108,6 +116,8 @@ export default function Login() {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
+                  value={passwordValue}
+                  onChange={(e) => setPasswordValue(e.target.value)}
                   placeholder={t("passwordPlaceholder")}
                   className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-foreground/40"
                 />
@@ -176,6 +186,15 @@ export default function Login() {
             </button>
           </form>
         </section>
+
+        <DemoAccounts
+          password={DEMO_PASSWORD}
+          onSelect={({ email, password }) => {
+            setEmailValue(email);
+            setPasswordValue(password);
+            setErrorMessage(null);
+          }}
+        />
       </main>
     </div>
   );

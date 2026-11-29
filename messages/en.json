@@ -889,5 +889,14 @@
       "selesai": "Done",
       "batal": "Cancelled"
     }
+  },
+  "DemoAccounts": {
+    "title": "Demo Account",
+    "description": "Select a demo account to fill in the email and password automatically.",
+    "roleSuperAdmin": "Super Admin Role",
+    "roleAdmin": "Admin Role",
+    "roleDokter": "Doctor Role",
+    "fillAccount": "Account Contents",
+    "password": "Password"
   }
 }
