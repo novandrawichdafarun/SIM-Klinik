@@ -389,7 +389,8 @@
     "deleted": "Account {name} was deleted successfully.",
     "active": "Active",
     "inactive": "Inactive",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "cancel": "Cancel"
   },
   "Employee": {
     "identity": "Identity",
@@ -418,6 +419,7 @@
     "setAccess": "Set access rights",
     "createAccount": "Create account",
     "noAccount": "This employee does not have a login account yet.",
+    "noAccountShort": "No account",
     "noRating": "No rating yet",
     "ratingCount": "{count} reviews",
     "employeeData": "Employee Data",

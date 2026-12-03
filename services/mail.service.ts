@@ -5,28 +5,28 @@ import path from "path";
 import { existsSync } from "fs";
 
 /** Identitas aplikasi di email; warna mengikuti palet aplikasi */
-const NAMA_APLIKASI = "KlinikPulse SIM";
+const NAMA_APLIKASI = "PratamaPulse";
 const NAMA_KLINIK = "Klinik Pratama Unusa";
 
 const BRAND_COLORS = {
-  primary: "#00a352", // Primary #00C063 sedikit digelapkan agar teks putih tetap terbaca
-  dark: "#075b38",
+  primary: "#00c063", // --primary
+  dark: "#075b38", // --accent-ink
   darker: "#043d25",
-  light: "#d3f5e5",
-  lightest: "#fbf7f1", // Background palet
-  text: "#120b24", // Foreground palet
-  textMuted: "#6b7280",
-  border: "#e5e7eb",
-  warning: "#f59e0b",
-  warningBg: "#fef3c7",
+  light: "#d3f5e5", // --accent-soft
+  lightest: "#fbf8f3", // --background
+  surfaceMuted: "#f8f5fb", // --surface-muted
+  text: "#1d1930", // --ink
+  textMuted: "#4a4658", // --ink-2
+  border: "#ebe5f1", // --line
 };
 
 export const sendOtpEmail = async (params: SendOtpEmailParams) => {
   const { to, otpCode, subject = "Kode OTP Lupa Password Akun Anda" } = params;
 
-  const fromAddress = process.env.MAIL_FROM_ADDRESS || "noreply@klinikpulse.local";
+  const fromAddress =
+    process.env.MAIL_FROM_ADDRESS || "noreply@klinikpulse.local";
   const fromName = process.env.MAIL_FROM_NAME || NAMA_APLIKASI;
-  const logoPath = path.join(process.cwd(), "public", "logo.png");
+  const logoPath = path.join(process.cwd(), "public", "ikon-aplikasi.svg");
   // Logo opsional: kalau public/logo.png tidak ada, email tetap terkirim tanpa gambar logo
   const adaLogo = existsSync(logoPath);
 
@@ -91,34 +91,43 @@ export const sendOtpEmail = async (params: SendOtpEmailParams) => {
               <div class="content" style="padding: 48px 32px;">
                 
                 <!-- Greeting -->
-                <h2 style="margin: 0 0 12px 0; color: ${BRAND_COLORS.text}; font-size: 24px; font-weight: 700;">Verifikasi Akun Anda</h2>
+                <h2 style="margin: 0 0 12px 0; color: ${BRAND_COLORS.text}; font-size: 24px; font-weight: 700;">
+                  Atur Ulang Kata Sandi
+                </h2>
                 
                 <!-- Introduction Text -->
-                <p style="margin: 0 0 32px 0; color: ${BRAND_COLORS.textMuted}; font-size: 15px; line-height: 1.6;">
-                  Berikut adalah kode OTP untuk verifikasi akun Anda. Gunakan kode ini untuk melanjutkan proses masuk.
+                <p style="margin: 0 0 24px 0; color: ${BRAND_COLORS.textMuted}; font-size: 15px; line-height: 1.6;">
+                  Halo, kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.
+                  Gunakan kode verifikasi berikut untuk melanjutkan:
                 </p>
 
                 <!-- OTP Code Box -->
-                <div class="otp-box" style="margin: 48px 0; padding: 40px; background: linear-gradient(135deg, ${BRAND_COLORS.light} 0%, ${BRAND_COLORS.lightest} 100%); border-radius: 12px; border: 2px solid ${BRAND_COLORS.primary}; text-align: center;">
-                  <p style="margin: 0 0 20px 0; color: ${BRAND_COLORS.dark}; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Kode Verifikasi Anda</p>
+                <div class="otp-box" style="margin: 32px 0; padding: 40px; background: linear-gradient(135deg, ${BRAND_COLORS.light} 0%, ${BRAND_COLORS.lightest} 100%); border-radius: 12px; border: 2px solid ${BRAND_COLORS.primary}; text-align: center;">
+                  <p style="margin: 0 0 20px 0; color: ${BRAND_COLORS.dark}; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">
+                    Kode verifikasi
+                  </p>
                   
-                  <div class="otp-code" style="font-size: 56px; font-weight: 900; color: ${BRAND_COLORS.primary}; letter-spacing: 14px; font-family: 'Courier New', 'Monaco', monospace; word-spacing: 8px; margin: 0; padding: 0; line-height: 1.2;">
+                  <div class="otp-code" style="font-size: 56px; font-weight: 900; color: ${BRAND_COLORS.dark}; letter-spacing: 14px; font-family: 'Courier New', 'Monaco', monospace; word-spacing: 8px; margin: 0; padding: 0; line-height: 1.2;">
                     ${otpCode}
                   </div>
                   
-                  <p style="margin: 24px 0 0 0; color: ${BRAND_COLORS.dark}; font-size: 13px; font-weight: 600;">Kode ini berlaku selama <strong>5 menit</strong></p>
+                  <p style="margin: 24px 0 0 0; color: ${BRAND_COLORS.dark}; font-size: 13px; font-weight: 600;">
+                    Kode berlaku selama <strong>5 menit</strong>.
+                  </p>
                 </div>
 
                 <!-- Security Instruction -->
-                <div style="background-color: #f3f4f6; border-radius: 8px; padding: 16px; border-left: 3px solid ${BRAND_COLORS.primary}; margin: 32px 0;">
+                <div style="background-color: ${BRAND_COLORS.surfaceMuted}; border: 1px solid ${BRAND_COLORS.border}; border-left: 3px solid ${BRAND_COLORS.primary}; border-radius: 8px; padding: 16px; margin: 32px 0;">
                   <p style="margin: 0; color: ${BRAND_COLORS.text}; font-size: 14px; line-height: 1.6;">
-                    <strong>🔒 Jangan bagikan kode ini</strong> kepada siapapun. Tim ${NAMA_KLINIK} tidak akan pernah meminta kode OTP Anda melalui email atau telepon.
+                    <strong>Jaga keamanan akun Anda.</strong> Jangan bagikan kode ini kepada siapa pun.
+                    Tim ${NAMA_KLINIK} tidak akan meminta kode OTP Anda.
                   </p>
                 </div>
 
                 <!-- Additional Info -->
                 <p style="margin: 24px 0 0 0; color: ${BRAND_COLORS.textMuted}; font-size: 14px; line-height: 1.6;">
-                  Jika Anda tidak melakukan permintaan ini, abaikan email ini dan hubungi tim support kami segera.
+                  Jika Anda tidak meminta pengaturan ulang kata sandi, abaikan email ini.
+                  Kata sandi Anda tidak akan berubah tanpa kode verifikasi tersebut.
                 </p>
               </div>
 
@@ -126,7 +135,7 @@ export const sendOtpEmail = async (params: SendOtpEmailParams) => {
               <div style="margin: 0 32px; height: 1px; background-color: ${BRAND_COLORS.border};"></div>
 
               <!-- Suport Section -->
-              <div style="padding: 32px; text-align: center; background-color: #fafbfc;">
+              <div style="padding: 32px; text-align: center; background-color: ${BRAND_COLORS.surfaceMuted};">
                 <p style="margin: 0 0 12px 0; color: ${BRAND_COLORS.textMuted}; font-size: 14px; font-weight: 600;">Butuh Bantuan?</p>
                 <p style="margin: 0; color: ${BRAND_COLORS.textMuted}; font-size: 13px; line-height: 1.6;">
                   Hubungi tim support kami:<br/>
@@ -156,7 +165,7 @@ export const sendOtpEmail = async (params: SendOtpEmailParams) => {
     attachments: adaLogo
       ? [
           {
-            filename: "logo.png",
+            filename: "ikon-aplikasi.svg",
             path: logoPath,
             cid: "logoAplikasi",
           },

@@ -389,7 +389,8 @@
     "deleted": "Akun {name} berhasil dihapus.",
     "active": "Aktif",
     "inactive": "Nonaktif",
-    "saving": "Menyimpan..."
+    "saving": "Menyimpan...",
+    "cancel": "Batal"
   },
   "Employee": {
     "identity": "Identitas",
@@ -418,6 +419,7 @@
     "setAccess": "Atur hak akses",
     "createAccount": "Buat akun",
     "noAccount": "Karyawan ini belum memiliki akun login.",
+    "noAccountShort": "Belum ada akun",
     "noRating": "Belum ada rating",
     "ratingCount": "{count} ulasan",
     "employeeData": "Data Karyawan",
